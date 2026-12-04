@@ -1,0 +1,7 @@
+*.zip
+
+.DS_Store
+node_modules/
+*.log
+.env
+wp-config.php

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keine Verbindung – Club Manager</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    min-height: 100dvh;
+    background: #0f172a;
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    text-align: center;
+    gap: 20px;
+}
+.icon { font-size: 64px; }
+h1 { font-size: 1.5rem; font-weight: 800; color: #C17A3F; }
+p  { color: #94a3b8; font-size: 1rem; line-height: 1.6; max-width: 320px; }
+button {
+    margin-top: 8px;
+    padding: 12px 28px;
+    background: #2D6A3F;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+button:active { opacity: .8; }
+.cached-note {
+    font-size: .8rem;
+    color: #475569;
+    margin-top: 16px;
+}
+</style>
+</head>
+<body>
+    <div class="icon">📡</div>
+    <h1>Keine Verbindung</h1>
+    <p>Du bist gerade offline. Bitte überprüfe deine Internetverbindung und versuche es erneut.</p>
+    <button onclick="location.reload()">🔄 Erneut versuchen</button>
+    <button onclick="history.back()" style="background:#1e293b">← Zurück</button>
+    <p class="cached-note">Bereits gecachte Seiten sind weiterhin verfügbar.</p>
+
+    <script>
+    // Automatisch neu laden wenn Verbindung wiederhergestellt
+    window.addEventListener('online', () => location.reload());
+    </script>
+</body>
+</html>

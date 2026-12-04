@@ -1,0 +1,98 @@
+.tb-admin .tb-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #DDD8CF;
+}
+.tb-admin-form .form-table th { width: 200px; }
+.tb-status, .tb-payment {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.tb-status--confirmed { background: #D1FAE5; color: #065F46; }
+.tb-status--pending   { background: #FEF3C7; color: #92400E; }
+.tb-status--cancelled { background: #FEE2E2; color: #991B1B; }
+.tb-status--refunded  { background: #E0E7FF; color: #3730A3; }
+.tb-payment--paid     { background: #D1FAE5; color: #065F46; }
+.tb-payment--unpaid   { background: #FEF3C7; color: #92400E; }
+.tb-payment--refunded { background: #E0E7FF; color: #3730A3; }
+.tb-badge--clubhouse  { background: #E0E7FF; color: #3730A3; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 700; margin-left: 4px; }
+
+/* Mobile: Tabellen mit der Klasse "tb-responsive-table" werden zu
+   gestapelten Karten statt horizontalem Gequetsche. Zeilen brauchen dafür
+   ein data-label="…" Attribut je <td> für die Beschriftung. Zentral hier
+   statt pro Ansicht dupliziert, damit jede Seite im Plugin einheitlich
+   davon profitiert. */
+@media (max-width: 782px) {
+    .tb-responsive-table thead { display: none; }
+    .tb-responsive-table, .tb-responsive-table tbody, .tb-responsive-table tr, .tb-responsive-table td {
+        display: block;
+        width: 100% !important;
+    }
+    .tb-responsive-table tr {
+        margin-bottom: 14px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+    }
+    .tb-responsive-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        border: none !important;
+        text-align: right;
+    }
+    .tb-responsive-table td[data-label]:not([data-label=""])::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #6b7280;
+        text-align: left;
+        flex-shrink: 0;
+    }
+    .tb-responsive-table td:first-child {
+        justify-content: flex-start;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee !important;
+        margin-bottom: 6px;
+    }
+    .tb-responsive-table td:last-child {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+    /* Formulartabellen (Einstellungen etc.) ebenfalls stapeln, aber ohne
+       Karten-Look – hier reicht "Label über Feld" statt nebeneinander. */
+    .tb-admin .form-table th,
+    .tb-admin .form-table td {
+        display: block;
+        width: 100% !important;
+        padding: 6px 0;
+    }
+    .tb-admin .form-table th {
+        padding-bottom: 2px;
+    }
+    .tb-admin input[type="text"],
+    .tb-admin input[type="email"],
+    .tb-admin input[type="number"],
+    .tb-admin input[type="password"],
+    .tb-admin input[type="date"],
+    .tb-admin select {
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+}

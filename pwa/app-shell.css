@@ -1,0 +1,222 @@
+/* Tennis Booking – App Shell CSS  v2.1
+   Native-App-Feel für iOS und Android */
+
+:root {
+    --app-green:    #2D6A3F;
+    --app-clay:     #C17A3F;
+    --app-dark:     #0f172a;
+    --app-surface:  #1e293b;
+    --app-border:   #334155;
+    --app-text:     #f1f5f9;
+    --app-muted:    #94a3b8;
+    --app-nav-h:    60px;
+    --safe-top:     env(safe-area-inset-top, 0px);
+    --safe-bottom:  env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--app-dark);
+    color: var(--app-text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+}
+
+.tb-app-body { display: flex; flex-direction: column; height: 100dvh; }
+
+/* Safe Area */
+.tb-safe-top    { height: var(--safe-top);    flex-shrink: 0; background: var(--app-green); }
+.tb-safe-bottom { height: var(--safe-bottom); flex-shrink: 0; background: var(--app-dark); }
+
+/* Header */
+.tb-app-header {
+    background: var(--app-green);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    flex-shrink: 0;
+    min-height: 56px;
+}
+.tb-app-header__left { display: flex; align-items: center; gap: 8px; }
+.tb-app-logo   { font-size: 22px; }
+.tb-app-title  { font-weight: 800; font-size: 1.1rem; color: #fff; }
+.tb-app-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+    cursor: pointer;
+}
+.tb-app-login-btn {
+    color: #fff; font-size: 13px; font-weight: 600;
+    background: rgba(255,255,255,.15);
+    padding: 6px 12px; border-radius: 8px;
+    text-decoration: none;
+}
+
+/* Main scrollable area */
+.tb-app-main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--app-dark);
+    padding-bottom: 8px;
+}
+
+/* Bottom nav */
+.tb-app-nav {
+    display: flex;
+    background: var(--app-surface);
+    border-top: 1px solid var(--app-border);
+    flex-shrink: 0;
+    height: var(--app-nav-h);
+}
+.tb-app-nav__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: var(--app-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 4px;
+    transition: color .15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.tb-app-nav__item.active { color: var(--app-green); }
+.tb-app-nav__icon { font-size: 22px; line-height: 1; }
+
+/* Section title */
+.tb-app-section-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--app-text);
+    padding: 16px 16px 8px;
+}
+
+/* Login prompt */
+.tb-app-login-prompt {
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--app-muted);
+}
+.tb-app-empty {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--app-muted);
+}
+
+/* My Bookings Cards */
+.tb-my-bookings-list { padding: 12px 12px 24px; display: flex; flex-direction: column; gap: 12px; }
+.tb-my-booking-card {
+    background: var(--app-surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--app-border);
+}
+.tb-my-booking-card__header {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.tb-my-booking-card__court { font-weight: 700; color: #fff; }
+.tb-my-booking-card__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.tb-my-booking-card__date,
+.tb-my-booking-card__time,
+.tb-my-booking-card__price { font-size: 14px; color: var(--app-muted); }
+
+/* Profile */
+.tb-profile-card {
+    text-align: center;
+    padding: 32px 16px 16px;
+    border-bottom: 1px solid var(--app-border);
+    margin-bottom: 8px;
+}
+.tb-profile-avatar {
+    width: 72px; height: 72px;
+    background: var(--app-green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; color: #fff;
+    margin: 0 auto 12px;
+}
+.tb-profile-name  { font-size: 1.2rem; font-weight: 700; }
+.tb-profile-email { font-size: 13px; color: var(--app-muted); margin-top: 4px; }
+.tb-profile-actions { padding: 8px 0; }
+.tb-profile-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    color: var(--app-text);
+    text-decoration: none;
+    font-size: 15px;
+    border-bottom: 1px solid var(--app-border);
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    width: 100%;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .12s;
+}
+.tb-profile-link:active { background: var(--app-surface); }
+.tb-profile-link--danger { color: #f87171; }
+
+/* Override frontend.css for dark app mode */
+.tb-app-body .tb-wrap {
+    background: transparent;
+    color: var(--app-text);
+}
+.tb-app-body .tb-toolbar { padding: 12px 12px 0; }
+.tb-app-body .tb-grid {
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    margin: 0 12px;
+    border-radius: 10px;
+}
+.tb-app-body .tb-grid__header { background: #162032; border-color: var(--app-border); }
+.tb-app-body .tb-grid__court-col { border-color: var(--app-border); color: var(--app-muted); }
+.tb-app-body .tb-grid__court-col strong { color: var(--app-text); }
+.tb-app-body .tb-slots-row { border-color: var(--app-border); }
+.tb-app-body .tb-time-label { background: #162032; border-color: var(--app-border); color: var(--app-muted); }
+.tb-app-body .tb-slot { border-color: var(--app-border); }
+.tb-app-body .tb-day-tabs { padding: 0 12px; }
+.tb-app-body .tb-day-tab { background: var(--app-surface); border-color: var(--app-border); color: var(--app-muted); }
+.tb-app-body .tb-day-tab--active { background: var(--app-green); border-color: var(--app-green); color: #fff; }
+.tb-app-body .tb-court-tabs { padding: 0 12px; }
+.tb-app-body .tb-court-tab { background: var(--app-surface); border-color: var(--app-border); color: var(--app-muted); }
+.tb-app-body .tb-court-tab--active { background: var(--app-green); border-color: var(--app-green); color: #fff; }
+.tb-app-body .tb-mobile-list { padding: 8px 12px; }
+.tb-app-body .tb-mobile-slot { background: var(--app-surface); border-color: var(--app-border); }
+.tb-app-body .tb-mobile-slot--free { background: rgba(45,106,63,.2); border-color: var(--app-green); }
+.tb-app-body .tb-week-title { color: #fff; }
+.tb-app-body .tb-btn--ghost { color: #fff; border-color: rgba(255,255,255,.3); }
+.tb-app-body .tb-btn--ghost:hover { background: rgba(255,255,255,.1); }
+
+/* Modal in dark mode */
+.tb-app-body .tb-modal__box {
+    background: var(--app-surface);
+    color: var(--app-text);
+}
+.tb-app-body .tb-modal__close { color: var(--app-muted); }
+.tb-app-body .tb-modal__summary { background: #162032; }
+.tb-app-body .tb-modal__summary strong { color: var(--app-text); }
+.tb-app-body .tb-field label { color: var(--app-muted); }
+.tb-app-body .tb-field input,
+.tb-app-body .tb-field textarea {
+    background: #162032;
+    border-color: var(--app-border);
+    color: var(--app-text);
+}

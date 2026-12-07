@@ -61,8 +61,13 @@ class TB_Updater {
 
     public static function inject( $transient ) {
         if ( ! is_object( $transient ) ) return $transient;
-        $rel = self::latest(); if ( ! $rel || ! version_compare( $rel['version'], TB_VERSION, '>' ) ) return $transient;
+        $rel = self::latest();
         $basename = plugin_basename( TB_PLUGIN_FILE );
+        if ( ! $rel || ! version_compare( $rel['version'], TB_VERSION, '>' ) ) {
+            // „Aktuell“ melden: nur dann bietet WordPress den Schalter „Automatische Updates“ an
+            $transient->no_update[ $basename ] = (object) [ 'slug' => 'club-manager', 'plugin' => $basename, 'new_version' => TB_VERSION, 'url' => 'https://github.com/' . self::repo(), 'package' => '' ];
+            return $transient;
+        }
         $transient->response[ $basename ] = (object) [
             'slug' => 'club-manager', 'plugin' => $basename, 'new_version' => $rel['version'],
             'url' => $rel['url'], 'package' => $rel['zip'], 'tested' => '', 'requires_php' => '8.0',

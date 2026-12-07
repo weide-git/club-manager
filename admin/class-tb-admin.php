@@ -176,11 +176,23 @@ class TB_Admin {
         if ( TB_Inventory::active() ) {
             add_submenu_page('tennis-booking', __('Inventar','club-manager'), __('📦 Inventar','club-manager'), 'read', 'tennis-inventory', [ 'TB_Ops_Admin', 'page_inventory' ]);
         }
-        if ( TB_Shifts::active() ) {
+        if ( TB_Events::active() ) {
             add_submenu_page('tennis-booking', __('Veranstaltungen','club-manager'), __('🎉 Veranstaltungen','club-manager'), 'read', 'tennis-events', function () { include TB_PLUGIN_DIR . 'admin/views/events.php'; } );
+        }
+        if ( TB_Budget::active() ) {
             add_submenu_page('tennis-booking', __('Wirtschaftsplan','club-manager'), __('📊 Wirtschaftsplan','club-manager'), 'read', 'tennis-budget', function () { include TB_PLUGIN_DIR . 'admin/views/budget.php'; } );
+        }
+        if ( TB_Tab::active() ) {
             add_submenu_page('tennis-booking', __('Getränke & Verzehr','club-manager'), __('🍺 Getränke & Verzehr','club-manager'), 'read', 'tennis-tab', function () { include TB_PLUGIN_DIR . 'admin/views/tab.php'; } );
+        }
+        if ( TB_Shifts::active() ) {
             add_submenu_page('tennis-booking', __('Dienstpläne','club-manager'), __('🗓 Dienstpläne','club-manager'), 'read', 'tennis-shifts', function () { include TB_PLUGIN_DIR . 'admin/views/shifts.php'; } );
+        }
+        if ( TB_Payouts::active() ) {
+            add_submenu_page('tennis-booking', __('Auszahlungen','club-manager'), __('💸 Auszahlungen','club-manager'), 'read', 'tennis-payouts', function () { include TB_PLUGIN_DIR . 'admin/views/payouts.php'; } );
+        }
+        if ( TB_Tasks::active() ) {
+            add_submenu_page('tennis-booking', __('Aufgaben','club-manager'), __('✅ Aufgaben','club-manager'), 'read', 'tennis-tasks', function () { include TB_PLUGIN_DIR . 'admin/views/tasks.php'; } );
         }
         if ( TB_Minutes::active() ) {
             add_submenu_page('tennis-booking', __('Protokolle','club-manager'), __('📝 Protokolle','club-manager'), 'read', 'tennis-minutes', [ 'TB_Ops_Admin', 'page_minutes' ]);
@@ -251,8 +263,8 @@ class TB_Admin {
 
         $groups = [
             __('Betrieb','club-manager')               => ['tennis-dashboard','tennis-booking','tennis-recurring','tennis-blocked','tennis-booking-extras','tennis-meters','tennis-defects','tennis-inventory','tennis-courts'],
-            __('Mitglieder','club-manager')            => ['tennis-members','tennis-requests','tennis-join-archive','tennis-duplicates','tennis-email','tennis-reminders','tennis-shifts','tennis-events'],
-            __('Finanzen & Auswertung','club-manager') => ['tennis-fees','tennis-tab','tennis-budget','tennis-donations','tennis-reports','tennis-board-report','tennis-utilization','tennis-bsb'],
+            __('Mitglieder','club-manager')            => ['tennis-members','tennis-requests','tennis-join-archive','tennis-duplicates','tennis-email','tennis-reminders','tennis-shifts','tennis-events','tennis-tasks'],
+            __('Finanzen & Auswertung','club-manager') => ['tennis-fees','tennis-tab','tennis-payouts','tennis-budget','tennis-donations','tennis-reports','tennis-board-report','tennis-utilization','tennis-bsb'],
             __('Verwaltung','club-manager')            => ['tennis-minutes','tennis-documents','tennis-helper-area','tennis-login-security','tennis-booking-settings','tennis-member-settings','tennis-modules','tennis-portal','tennis-helpers','tennis-audit','tennis-status','tennis-import'],
         ];
 
@@ -630,6 +642,8 @@ class TB_Admin {
 
         // Beitritts-/Willkommensmail-Felder: Zeilenumbrüche erhalten
         TB_Database::update_setting('join_approver_email',   sanitize_email($_POST['join_approver_email'] ?? ''));
+        // Sperre für Beiträge/Arbeitsstunden festgeschriebener Jahre (Standard aus)
+        if ( isset( $_POST['lock_fees_present'] ) ) TB_Database::update_setting( 'lock_fees_closed_years', ! empty( $_POST['lock_fees_closed_years'] ) ? 1 : 0 );
         // GitHub-Update-Prüfung (Standard aus)
         if ( isset( $_POST['update_check_present'] ) ) {
             TB_Database::update_setting( 'update_check_enabled', ! empty( $_POST['update_check_enabled'] ) ? 1 : 0 );
@@ -1276,6 +1290,7 @@ class TB_Admin {
         check_admin_referer('tb_generate_fees');
         if ( ! current_user_can('manage_options') ) wp_die('Keine Berechtigung');
         $year = absint($_POST['year'] ?? date('Y'));
+        if ( TB_Bank::fees_locked( $year ) ) { wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>$year,'locked'=>$year], admin_url('admin.php'))); exit; }
         $n    = TB_Members::generate_fee_records($year);
         wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>$year,'created'=>$n], admin_url('admin.php'))); exit;
     }
@@ -1283,21 +1298,24 @@ class TB_Admin {
     public function mark_fee_paid() {
         check_admin_referer('tb_mark_paid');
         if ( ! TB_Roles::user_can('tb_confirm_payments') ) wp_die('Keine Berechtigung');
-        TB_Members::mark_fee_paid(absint($_POST['fee_id']));
-        wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>absint($_POST['year']),'updated'=>1], admin_url('admin.php'))); exit;
+        $ok = TB_Members::mark_fee_paid(absint($_POST['fee_id']));
+        wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>absint($_POST['year'])] + ( $ok === false ? ['locked'=>absint($_POST['year'])] : ['updated'=>1] ), admin_url('admin.php'))); exit;
     }
 
     public function waive_fee() {
         check_admin_referer('tb_waive_fee');
         if ( ! TB_Roles::user_can('tb_confirm_payments') ) wp_die('Keine Berechtigung');
-        TB_Members::waive_fee( absint($_POST['fee_id']), sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) ) );
-        wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>absint($_POST['year']),'updated'=>1], admin_url('admin.php'))); exit;
+        $ok = TB_Members::waive_fee( absint($_POST['fee_id']), sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) ) );
+        $lk = TB_Bank::fees_locked( absint($_POST['year']) );
+        wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'fees','year'=>absint($_POST['year'])] + ( ! $ok && $lk ? ['locked'=>absint($_POST['year'])] : ['updated'=>1] ), admin_url('admin.php'))); exit;
     }
 
     public function add_work_hours() {
         check_admin_referer('tb_add_work_hours');
         if ( ! TB_Roles::user_can('tb_manage_work_hours') ) wp_die('Keine Berechtigung');
         global $wpdb;
+        $ly = (int) date('Y', strtotime($_POST['date'] ?? ''));
+        if ( TB_Bank::fees_locked( $ly ) ) { wp_redirect(add_query_arg(['page'=>'tennis-fees','tab'=>'work','year'=>$ly,'locked'=>$ly], admin_url('admin.php'))); exit; }
         $wpdb->insert($wpdb->prefix.'tb_work_hours', [
             'member_id'    => absint($_POST['member_id']),
             'date'         => sanitize_text_field($_POST['date']),
@@ -1461,6 +1479,7 @@ class TB_Admin {
         check_admin_referer('tb_export');
         if ( ! current_user_can('manage_options') ) wp_die('Keine Berechtigung');
         $year = absint($_GET['year'] ?? date('Y'));
+        if ( TB_Bank::fees_locked( $year ) ) { wp_redirect(add_query_arg(['page'=>'tennis-fees','year'=>$year,'locked'=>$year], admin_url('admin.php'))); exit; }
         $count = TB_Members::generate_work_hours_dues($year);
         wp_redirect(add_query_arg(['page'=>'tennis-fees','year'=>$year,'work_dues_created'=>$count], admin_url('admin.php'))); exit;
     }

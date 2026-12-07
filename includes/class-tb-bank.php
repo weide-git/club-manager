@@ -117,6 +117,9 @@ class TB_Bank {
     public static function closed_years() { $d = json_decode( (string) TB_Database::get_setting( 'bank_closed_years', '{}' ), true ); return is_array( $d ) ? $d : []; }
     /** Ist das Jahr (Zahl oder Datum Y-m-d) festgeschrieben? */
     public static function is_locked( $year_or_date ) { $y = (int) substr( (string) $year_or_date, 0, 4 ); return $y > 0 && isset( self::closed_years()[ $y ] ); }
+    /** Optionale Sperre: Beiträge und Arbeitsstunden festgeschriebener Jahre nicht mehr ändern (Einstellung lock_fees_closed_years, Standard aus). */
+    public static function fees_locked( $year_or_date ) { return (bool) TB_Database::get_setting( 'lock_fees_closed_years', 0 ) && self::is_locked( $year_or_date ); }
+    public static function fees_locked_msg( $year_or_date ) { return 'Das Jahr ' . (int) substr( (string) $year_or_date, 0, 4 ) . ' ist festgeschrieben. Beiträge und Arbeitsstunden dieses Jahres können nicht mehr geändert werden.'; }
     private static function locked_msg( $d ) { return 'Das Jahr ' . (int) substr( (string) $d, 0, 4 ) . ' ist festgeschrieben. Korrekturen bitte als neue Buchung im laufenden Jahr erfassen (Kassenbuch → Korrekturbuchung).'; }
 
     /** Jahr festschreiben. Gibt true oder Fehlertext zurück. */

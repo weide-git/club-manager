@@ -2,7 +2,7 @@
 /**
  * Plugin Name:  Club Manager
  * Description:  Vereinsverwaltung für Sportvereine jeder Sportart: Platz-/Anlagenbuchung, Mitgliederverwaltung, Beiträge, Arbeitsstunden, SEPA-Export, E-Mail an Mitglieder, iCal, Stripe/PayPal und Kiosk-Display.
- * Version:      2.93.0
+ * Version:      2.95.0
  * Requires PHP: 8.0
  * Requires at least: 6.0
  * Author:       weide-git
@@ -30,7 +30,7 @@ if ( defined( 'TB_PLUGIN_FILE' ) ) {
     return;
 }
 
-define( 'TB_VERSION',     '2.93.0' );
+define( 'TB_VERSION',     '2.95.0' );
 define( 'TB_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'TB_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'TB_PLUGIN_FILE', __FILE__ );
@@ -92,6 +92,9 @@ spl_autoload_register( function( $class ) {
         'TB_Budget'       => 'includes/class-tb-budget.php',
         'TB_Import'       => 'includes/class-tb-import.php',
         'TB_Updater'      => 'includes/class-tb-updater.php',
+        'TB_Tasks'        => 'includes/class-tb-tasks.php',
+        'TB_Setup'        => 'includes/class-tb-setup.php',
+        'TB_Payouts'      => 'includes/class-tb-payouts.php',
         'TB_Events'       => 'includes/class-tb-events.php',
         'TB_Frontend'     => 'includes/class-tb-frontend.php',
         'TB_Work_Reports' => 'includes/class-tb-work-reports.php',
@@ -155,6 +158,9 @@ add_action( 'plugins_loaded', function() {
     TB_Shifts::init();    // Dienstpläne (Modul „shifts“, Standard aus)
     TB_Frontend::init();  // Öffentliche Link-Seiten: optional im Website-Design
     TB_Events::init();    // Veranstaltungen (Modul „events“, Standard aus)
+    TB_Setup::init();     // Einrichtungsassistent (nur Administratoren, überspringbar)
+    TB_Payouts::init();   // SEPA-Überweisung (Modul „payouts“, Standard aus)
+    TB_Tasks::init();     // Aufgabenliste (Modul „tasks“, Standard aus)
     TB_Updater::init();   // GitHub-Update-Prüfung (optional, Standard: aus)
     TB_Import::init();    // Import-Assistent (Spaltenzuordnung)
     TB_Budget::init();    // Wirtschaftsplan (Modul „budget“, Standard aus)

@@ -108,6 +108,8 @@ Die **Übersicht** ist deine Startseite. Sie zeigt, was jetzt zu tun ist. Welche
 
 # Einrichtung: Checkliste
 
+**Einrichtungsassistent:** Bei einer neuen Installation führt der Assistent (Menü Verwaltung → **Einrichtung**) in sechs Schritten durch die wichtigsten Einstellungen: Verein, Module, Plätze und Zeiten, Mitglieder und Beiträge, SEPA und E-Mail, Zusammenfassung. Jeder Schritt hat **Überspringen**. Mit **Später fortsetzen** verlässt du ihn, mit **Nicht mehr anzeigen** blendest du ihn dauerhaft aus. Bei Installationen, in denen schon Mitglieder oder Buchungen vorhanden sind, wird er nicht von selbst angeboten; du kannst ihn trotzdem im Menü aufrufen. Er überschreibt nichts ohne deine Eingabe. Die Checkliste unten bleibt als Nachschlagewerk bestehen.
+
 Dieses Kapitel ist für die **Ersteinrichtung** durch einen Administrator. Danach brauchst du es nur noch bei Änderungen. Die Reihenfolge ist eine Empfehlung.
 
 ## Die Checkliste
@@ -1616,6 +1618,29 @@ Eine ausführliche technische Liste steht in der Datei `DOKUMENTATION.md` im Plu
 - **Sperrzeiten und Serien-Ausnahmen mit Zeiträumen**, Mehrfachauswahl der Plätze
 - **Gegliedertes Menü** in vier Gruppen
 
-## Updates über GitHub (optional)
+# Updates über GitHub (optional)
 
-Unter **Einstellungen → Technik → Updates über GitHub** kannst du die Update-Prüfung einschalten (standardmäßig aus). Dann zeigt WordPress unter „Plugins“ an, wenn eine neue Version bereitsteht, und du kannst sie wie jedes andere Plugin-Update einspielen. Es werden keine Vereinsdaten übertragen. Das Repository ist voreingestellt; nur wer einen eigenen Fork nutzt, trägt dort `besitzer/repository` ein. Lege vor jedem Update ein Backup an.
+Unter **Einstellungen → Technik → Updates über GitHub** kannst du die Update-Prüfung einschalten (standardmäßig aus). Dann zeigt WordPress unter „Plugins“ an, wenn eine neue Version bereitsteht, und du kannst sie wie jedes andere Plugin-Update einspielen. Es werden keine Vereinsdaten übertragen. Das Repository ist voreingestellt; nur wer einen eigenen Fork nutzt, trägt dort `besitzer/repository` ein. Lege vor jedem Update ein Backup an. Ein neues Release erscheint spätestens nach 12 Stunden, sofort nach „Dashboard → Aktualisierungen → Erneut prüfen“.
+
+Ist die Update-Prüfung an, erscheint in der Plugin-Liste neben dem Club Manager der WordPress-Schalter **„Automatische Updates aktivieren“**. Er ist standardmäßig aus. Wir empfehlen, ihn nicht zu aktivieren, sondern Updates nach einem Backup von Hand einzuspielen, weil ein Update die Datenbank anpasst.
+
+# Aufgaben (optional)
+
+Unter **Verwaltung → Module** schaltest du **Aufgaben (To-do-Liste)** ein. Im Menü Mitglieder erscheint dann „Aufgaben“. Lege Aufgaben mit **Titel** an. Fälligkeit, Zuständige/r (Freitext) und Notiz sind freiwillig. Überfällige Aufgaben sind rot markiert. Mit „Erledigt“ hakst du eine Aufgabe ab; sie wandert nach „Zuletzt erledigt“ und lässt sich wieder öffnen.
+
+Schaltest du zusätzlich **Helfer-Bereich: Aufgaben** ein, sehen angemeldete Helfer die offenen Aufgaben am Handy und haken sie selbst ab. Wer sie erledigt hat, wird mit Zeitpunkt vermerkt.
+
+# Auszahlungen (SEPA-Überweisung, optional)
+
+Mit dem Modul **Auszahlungen (SEPA-Überweisung)** erzeugst du aus erfassten Posten eine Überweisungsdatei für dein Online-Banking, zum Beispiel für Erstattungen, Auslagenersatz oder Aufwandsentschädigungen.
+
+1. Trage unter Einstellungen die **IBAN und den Namen des Vereins** in den SEPA-Angaben ein (wie für Lastschriften).
+2. Unter **Auszahlungen** legst du Posten an: entweder ein Mitglied wählen (die IBAN kommt aus der Mitgliederkartei) oder einen anderen Empfänger mit Name und IBAN eintragen. Fremde IBANs werden verschlüsselt gespeichert.
+3. Wähle die Posten aus, gib das Ausführungsdatum an und klicke auf **SEPA-Überweisungsdatei erzeugen**. Die Posten gelten danach als exportiert.
+4. Lade die Datei im Online-Banking hoch und gib sie dort mit TAN frei. **Die Freigabe bleibt immer bei der Bank.** Prüfe vorher Summe und Empfänger.
+
+Falls ein Export nicht übernommen wurde, kannst du einen Posten wieder öffnen und neu exportieren. Das Dateiformat richtet sich nach der Einstellung für Lastschriften. Die Posten gelten nicht als Buchung im Kassenbuch; die Zahlung erscheint später im Kontoauszug-Import.
+
+# Gesperrte Jahre für Beiträge und Stunden (optional)
+
+Unter Einstellungen → Mitglieder → **Festgeschriebene Jahre** kannst du Beiträge und Arbeitsstunden abgeschlossener Jahre sperren (standardmäßig aus). Ist die Sperre an, lassen sich in einem festgeschriebenen Jahr keine Beiträge mehr erzeugen, als bezahlt markieren oder erlassen und keine Stunden mehr buchen. Das gilt auch für Selbstmeldungen und Dienstplan-Stunden. Berichte und Exporte bleiben möglich.

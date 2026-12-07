@@ -1,4 +1,4 @@
-# Installationsanleitung – Club Manager Plugin v2.93.0
+# Installationsanleitung – Club Manager Plugin v2.95.0
 
 > **Neu ab 2.57:** Im Helfer-Bereich zusätzlich „Mängel bearbeiten“ (Helfer mit Recht) und „Mangel melden“ (alle angemeldeten Mitglieder) – unter *Verwaltung → Module* bzw. *Helfer-Bereich* einschalten.
 >

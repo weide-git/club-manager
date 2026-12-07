@@ -208,6 +208,7 @@ class TB_Work_Reports {
             $mid = absint( $sel[ $id ] ?? 0 );
             $m = $mid ? $wpdb->get_row( $wpdb->prepare( "SELECT id, first_name, last_name, category_id FROM {$wpdb->prefix}tb_members WHERE id = %d AND status = 'active'", $mid ) ) : null;
             if ( ! $m || ( $cats && ! in_array( (int) $m->category_id, $cats, true ) ) ) { $skip++; continue; }
+            if ( TB_Bank::fees_locked( $r->work_date ) ) { $skip++; continue; }   // Jahr festgeschrieben (optionale Sperre)
             // atomar: nur wer die Meldung „offen“ → „bestätigt“ umstellt, trägt die Stunden ein (kein Doppeleintrag bei zwei gleichzeitigen Klicks)
             $done = $wpdb->query( $wpdb->prepare( "UPDATE {$t} SET status = 'approved', member_id = %d, decided_by = %d, decided_at = %s WHERE id = %d AND status = 'pending'", $mid, $uid, current_time( 'mysql' ), $id ) );
             if ( ! $done ) { $skip++; continue; }
@@ -238,6 +239,7 @@ class TB_Work_Reports {
         $ids  = array_slice( array_unique( array_filter( array_map( 'absint', (array) ( $_POST['member_ids'] ?? [] ) ) ) ), 0, 400 );
         $year = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ? (int) substr( $date, 0, 4 ) : (int) current_time( 'Y' );
         $base = [ 'page' => 'tennis-fees', 'tab' => 'work', 'year' => $year ];
+        if ( TB_Bank::fees_locked( $year ) ) { wp_safe_redirect( add_query_arg( $base + [ 'locked' => $year ], admin_url( 'admin.php' ) ) ); exit; }
         if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! strtotime( $date ) || $hrs <= 0 || $hrs > 24 || ! $ids ) { wp_safe_redirect( add_query_arg( $base + [ 'bulk_err' => 1 ], admin_url( 'admin.php' ) ) . '#tb-wh-bulk' ); exit; }
         $cats = TB_Roles::get_helper_member_categories(); $n = 0; $dup = 0; $skip = 0;
         foreach ( $ids as $mid ) {

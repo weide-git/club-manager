@@ -1103,6 +1103,38 @@ class TB_Database {
             KEY idx_tx (tx_id)
         ) {$charset}" );
 
+        // Auszahlungen / SEPA-Überweisung (Modul „payouts“, optional); fremde IBANs verschlüsselt
+        $wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}tb_payouts (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            member_id INT UNSIGNED NULL,
+            payee_name VARCHAR(140) NOT NULL DEFAULT '',
+            iban TEXT NULL,
+            bic VARCHAR(11) NOT NULL DEFAULT '',
+            amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+            purpose VARCHAR(140) NOT NULL DEFAULT '',
+            status VARCHAR(10) NOT NULL DEFAULT 'open',
+            batch_id VARCHAR(40) NOT NULL DEFAULT '',
+            exported_at DATETIME NULL,
+            created_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_status (status)
+        ) {$charset}" );
+
+        // Aufgabenliste (Modul „tasks“, optional)
+        $wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}tb_tasks (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            title VARCHAR(200) NOT NULL,
+            note TEXT NULL,
+            due_date DATE NULL,
+            assignee VARCHAR(120) NOT NULL DEFAULT '',
+            status VARCHAR(10) NOT NULL DEFAULT 'open',
+            done_by VARCHAR(120) NOT NULL DEFAULT '',
+            done_at DATETIME NULL,
+            created_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_status (status, due_date)
+        ) {$charset}" );
+
         self::insert_default_data();
         self::run_migrations();
         update_option( 'tb_db_version', TB_VERSION );

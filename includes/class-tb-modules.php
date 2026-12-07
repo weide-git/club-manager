@@ -54,6 +54,12 @@ class TB_Modules {
                 'desc' => 'Kontoauszug (CSV, CAMT) und PayPal-Export importieren, Zahlungseingänge automatisch offenen Beiträgen, Arbeitsstunden und Platzbuchungen zuordnen, Nicht-Zuordenbares per Klick (z. B. als Spende) buchen. Kassenbuch mit Belegen, Jahresübersicht und Formular für die Kassenprüfung.' ],
             'shifts' => [ 'group' => 'ext', 'label' => 'Dienstpläne (Feste, Kirmes)', 'requires' => [ 'members' ], 'page' => 'tennis-shifts',
                 'desc' => 'Dienste für Feste planen; Helfer tragen sich über einen Link ohne Anmeldung ein (wie Doodle). Mitglieder werden an der E-Mail erkannt, danach buchst du die Stunden als Arbeitsstunden.' ],
+            'payouts' => [ 'group' => 'ext', 'label' => 'Auszahlungen (SEPA-Überweisung)', 'requires' => [ 'members' ], 'page' => 'tennis-payouts',
+                'desc' => 'Erstattungen, Auslagenersatz oder Aufwandsentschädigungen erfassen und als SEPA-Überweisungsdatei (pain.001) für das Online-Banking erzeugen. Die Freigabe mit TAN bleibt bei der Bank. Braucht Vereins-IBAN und -Name aus den SEPA-Einstellungen.' ],
+            'tasks' => [ 'group' => 'ext', 'label' => 'Aufgaben (To-do-Liste)', 'page' => 'tennis-tasks',
+                'desc' => 'Einfache Aufgabenliste für den Vorstand: Titel, optional Notiz, Fälligkeit und Zuständige/r. Erledigtes lässt sich abhaken. Mit dem Helfer-Bereich können Helfer Aufgaben am Handy abhaken.' ],
+            'ha_tasks' => [ 'group' => 'feature', 'label' => 'Helfer-Bereich: Aufgaben', 'requires' => [ 'helper_area', 'tasks' ], 'page' => 'tennis-helper-area',
+                'desc' => 'Kachel „Aufgaben“ im Helfer-Bereich: angemeldete Helfer sehen die offenen Aufgaben und haken sie ab.' ],
             'events' => [ 'group' => 'ext', 'label' => 'Veranstaltungen', 'requires' => [ 'members' ], 'page' => 'tennis-events',
                 'desc' => 'Feste und Termine mit Einladung per Mail (persönlicher Link zum Zu-/Absagen), Teilnehmerlimit mit Warteliste, optionaler öffentlicher Anmeldeseite, Erinnerung an die Zusagen, optionaler Teilnahmegebühr und Anwesenheitsliste.' ],
             'budget' => [ 'group' => 'ext', 'label' => 'Wirtschaftsplan', 'requires' => [ 'bank' ], 'page' => 'tennis-budget',
@@ -178,7 +184,7 @@ class TB_Modules {
             'tennis-members' => [ 'members' ], 'tennis-member-settings' => [ 'members' ], 'tennis-join-archive' => [ 'members' ], 'tennis-duplicates' => [ 'members' ], 'tennis-import' => [ 'members' ],
             'tennis-reminders' => [ 'members' ], 'tennis-portal' => [ 'members' ], 'tennis-requests' => [ 'portal' ],
             'tennis-fees' => [ 'members' ], 'tennis-email' => [ 'email' ], 'tennis-reports' => [ 'reports' ], 'tennis-board-report' => [ 'board_report' ],
-            'tennis-utilization' => [ 'utilization' ], 'tennis-donations' => [ 'donations' ], 'tennis-bsb' => [ 'bsb' ], 'tennis-bank' => [ 'bank' ], 'tennis-cash-audit' => [ 'bank' ], 'tennis-treasurer' => [ 'bank' ], 'tennis-shifts' => [ 'shifts' ], 'tennis-tab' => [ 'tab' ], 'tennis-budget' => [ 'budget' ], 'tennis-events' => [ 'events' ], 'tennis-open-bookings' => [ 'booking' ],
+            'tennis-utilization' => [ 'utilization' ], 'tennis-donations' => [ 'donations' ], 'tennis-bsb' => [ 'bsb' ], 'tennis-tasks' => [ 'tasks' ], 'tennis-payouts' => [ 'payouts' ], 'tennis-bank' => [ 'bank' ], 'tennis-cash-audit' => [ 'bank' ], 'tennis-treasurer' => [ 'bank' ], 'tennis-shifts' => [ 'shifts' ], 'tennis-tab' => [ 'tab' ], 'tennis-budget' => [ 'budget' ], 'tennis-events' => [ 'events' ], 'tennis-open-bookings' => [ 'booking' ],
             'tennis-meters' => [ 'meters' ], 'tennis-defects' => [ 'defects' ], 'tennis-inventory' => [ 'inventory' ], 'tennis-minutes' => [ 'minutes' ], 'tennis-documents' => [ 'documents' ], 'tennis-helper-area' => [ 'helper_area' ],
         ];
     }
@@ -265,7 +271,8 @@ class TB_Modules {
         if ( strpos( $page, 'tennis-' ) !== 0 || $page === 'tennis-modules' ) return;
         echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Club Manager einrichten:', 'club-manager' ) . '</strong> '
            . esc_html__( 'Bitte zuerst auswählen, wofür ihr den Club Manager nutzt.', 'club-manager' )
-           . ' <a class="button button-primary" style="margin-left:8px" href="' . esc_url( admin_url( 'admin.php?page=tennis-modules' ) ) . '">' . esc_html__( 'Zur Auswahl', 'club-manager' ) . '</a></p></div>';
+           . ' <a class="button button-primary" style="margin-left:8px" href="' . esc_url( admin_url( 'admin.php?page=tennis-modules' ) ) . '">' . esc_html__( 'Zur Auswahl', 'club-manager' ) . '</a>'
+           . ' <a class="button" href="' . esc_url( admin_url( 'admin.php?page=tennis-setup' ) ) . '">' . esc_html__( 'Einrichtungsassistent', 'club-manager' ) . '</a></p></div>';
     }
 
     public static function guard_shortcode( $out, $tag ) {

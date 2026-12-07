@@ -290,6 +290,7 @@ class TB_Shifts {
         if ( ! $u->member_id ) return $u->name . ' ist noch keinem Mitglied zugeordnet.';
         $s = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM " . self::t( 'tb_shift_slots' ) . " WHERE id = %d", $u->slot_id ) ); $pl = self::plan( $u->plan_id );
         $h = $s ? self::slot_hours( $s ) : 0; if ( $h <= 0 ) return 'Für den Dienst „' . ( $s->title ?? '' ) . '“ sind keine Stunden hinterlegt (Stunden oder Uhrzeiten eintragen).';
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $s->slot_date ) ) return TB_Bank::fees_locked_msg( $s->slot_date );
         $wpdb->insert( self::t( 'tb_work_hours' ), [ 'member_id' => (int) $u->member_id, 'date' => $s->slot_date, 'hours' => $h, 'description' => mb_substr( 'Dienst: ' . $pl->title . ' – ' . $s->title, 0, 255 ), 'reference' => 'shift:' . (int) $u->id, 'confirmed_by' => get_current_user_id(), 'confirmed_at' => current_time( 'mysql' ) ] );
         $wpdb->update( $tu, [ 'status' => 'done', 'work_hours_id' => (int) $wpdb->insert_id ], [ 'id' => $u->id ] );
         TB_Audit::log( 'create', 'member', (int) $u->member_id, 'Arbeitsstunden aus Dienstplan gebucht', [ 'Plan' => $pl->title, 'Dienst' => $s->title, 'Stunden' => $h ] );

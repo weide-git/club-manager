@@ -418,6 +418,14 @@
     </table>
 
     <!-- ── Beitritt & Freigabe-Workflow ─────────────────────── -->
+    <h2 data-tbtab="mitglieder">🔒 <?php _e('Festgeschriebene Jahre', 'club-manager'); ?></h2>
+    <table class="form-table">
+        <tr><th><?php _e('Beiträge und Arbeitsstunden sperren','club-manager'); ?></th>
+            <td><input type="hidden" name="lock_fees_present" value="1">
+                <label><input type="checkbox" name="lock_fees_closed_years" value="1" <?php checked( (int) ( $settings['lock_fees_closed_years'] ?? 0 ), 1 ); ?>> <?php _e('In einem festgeschriebenen Jahr keine Beiträge und Arbeitsstunden mehr erzeugen, als bezahlt markieren, erlassen oder buchen','club-manager'); ?></label>
+                <p class="description"><?php _e('Standardmäßig aus. Gilt für Jahre, die im Kassenbuch abgeschlossen sind (Jahr festschreiben). Wirkt auch auf Selbstmeldungen und Dienstplan-Stunden. Berichte und Exporte bleiben möglich.','club-manager'); ?></p></td></tr>
+    </table>
+
     <h2 data-tbtab="mitglieder">📝 <?php _e('Beitrittsformular & Freigabe', 'club-manager'); ?></h2>
     <p class="description">
         <?php _e('Neue Beitrittsanträge über', 'club-manager'); ?> <code>[club_join]</code>

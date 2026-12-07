@@ -14,7 +14,7 @@ $tables = [
     'tb_join_submissions',
     'tb_duplicate_ignores',
     'tb_settings',
-    'tb_inventory_items', 'tb_inventory_events', 'tb_inventory_loans', 'tb_defects', 'tb_defect_notes', 'tb_shift_plans', 'tb_shift_slots', 'tb_shift_signups', 'tb_events', 'tb_event_part', 'tb_event_items', 'tb_event_bring', 'tb_budget_items', 'tb_budget_links', 'tb_tab_items', 'tb_tab_invoices', 'tb_tab_entries', 'tb_tab_pins', 'tb_minutes', 'tb_minutes_items', 'tb_minutes_versions', 'tb_documents', 'tb_document_versions', 'tb_inbox',
+    'tb_inventory_items', 'tb_inventory_events', 'tb_inventory_loans', 'tb_defects', 'tb_defect_notes', 'tb_shift_plans', 'tb_shift_slots', 'tb_shift_signups', 'tb_events', 'tb_event_part', 'tb_event_items', 'tb_event_bring', 'tb_budget_items', 'tb_budget_links', 'tb_tasks', 'tb_payouts', 'tb_tab_items', 'tb_tab_invoices', 'tb_tab_entries', 'tb_tab_pins', 'tb_minutes', 'tb_minutes_items', 'tb_minutes_versions', 'tb_documents', 'tb_document_versions', 'tb_inbox',
 ];
 foreach ( $tables as $t ) {
     $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}{$t}");

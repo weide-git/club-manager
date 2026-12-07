@@ -1619,3 +1619,5 @@ Eine ausführliche technische Liste steht in der Datei `DOKUMENTATION.md` im Plu
 ## Updates über GitHub (optional)
 
 Unter **Einstellungen → Technik → Updates über GitHub** kannst du die Update-Prüfung einschalten (standardmäßig aus). Dann zeigt WordPress unter „Plugins“ an, wenn eine neue Version bereitsteht, und du kannst sie wie jedes andere Plugin-Update einspielen. Es werden keine Vereinsdaten übertragen. Das Repository ist voreingestellt; nur wer einen eigenen Fork nutzt, trägt dort `besitzer/repository` ein. Lege vor jedem Update ein Backup an.
+
+Ist die Update-Prüfung an, erscheint in der Plugin-Liste neben dem Club Manager der WordPress-Schalter **„Automatische Updates aktivieren“**. Er ist standardmäßig aus. Wir empfehlen, ihn nicht zu aktivieren, sondern Updates nach einem Backup von Hand einzuspielen, weil ein Update die Datenbank anpasst.

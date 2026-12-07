@@ -1550,6 +1550,7 @@ class TB_Members {
         global $wpdb; $t = $wpdb->prefix . 'tb_fee_records';
         $r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d AND status = 'open' AND sepa_export_id IS NULL", (int) $fee_id ) );
         if ( ! $r ) return false;
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $r->year ) ) return false;
         $note = trim( 'Erlassen' . ( $reason !== '' ? ': ' . $reason : '' ) . ' (' . wp_get_current_user()->display_name . ', ' . current_time( 'd.m.Y' ) . ')' . ( $r->notes ? ' | ' . $r->notes : '' ) );
         $wpdb->update( $t, [ 'status' => 'waived', 'notes' => $note ], [ 'id' => $r->id ] );
         TB_Audit::log( 'update', 'member', (int) $r->member_id, 'Beitragsposten erlassen', [ 'Jahr' => $r->year, 'Betrag' => $r->amount, 'Grund' => $reason ] );
@@ -1577,6 +1578,7 @@ class TB_Members {
     public static function refresh_open_fee_records( $year ) {
         global $wpdb;
         $n = 0;
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $year ) ) return 0;
         $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, member_id, category_id, amount FROM {$wpdb->prefix}tb_fee_records WHERE year = %d AND status = 'open' AND sepa_export_id IS NULL", (int) $year ) );
         foreach ( (array) $rows as $r ) {
             $m = self::get( (int) $r->member_id );
@@ -1597,6 +1599,7 @@ class TB_Members {
 
     public static function generate_fee_records( $year ) {
         global $wpdb;
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $year ) ) return 0;
         self::refresh_open_fee_records( $year );
         $members = self::get_list(['status' => 'active', 'limit' => 9999]);
         $created = 0;
@@ -1687,6 +1690,7 @@ class TB_Members {
 
     public static function mark_fee_paid( $fee_id, $confirmed_by = null ) {
         global $wpdb;
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( (int) $wpdb->get_var( $wpdb->prepare( "SELECT year FROM {$wpdb->prefix}tb_fee_records WHERE id = %d", (int) $fee_id ) ) ) ) return false;
         $wpdb->update( $wpdb->prefix . 'tb_fee_records', [
             'status'    => 'paid',
             'paid_date' => date('Y-m-d'),
@@ -1717,6 +1721,7 @@ class TB_Members {
      * Läuft beim Erzeugen der Nachzahlungen und vor jedem SEPA-Probelauf/-Export. Gibt die Zahl der geänderten Posten zurück.
      */
     public static function refresh_open_work_dues( $year ) {
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $year ) ) return 0;
         global $wpdb;
         $n = 0;
         $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, member_id, amount FROM {$wpdb->prefix}tb_work_hours_dues WHERE year = %d AND status = 'open' AND sepa_export_id IS NULL", (int) $year ) );
@@ -1738,6 +1743,7 @@ class TB_Members {
 
     public static function generate_work_hours_dues( $year ) {
         global $wpdb;
+        if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $year ) ) return 0;
         $members = self::get_list(['status' => 'active', 'limit' => 9999]);
         $created = 0;
         self::refresh_open_work_dues( $year );

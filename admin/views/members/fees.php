@@ -1,4 +1,5 @@
 <?php if ( ! defined('ABSPATH') ) exit; ?>
+<?php if ( ! empty( $_GET['locked'] ) ): ?><div class="notice notice-warning is-dismissible"><p><?php echo esc_html( TB_Bank::fees_locked_msg( (int) $_GET['locked'] ) ); ?></p></div><?php endif; ?>
 <div class="wrap tb-admin">
 <h1><?php echo esc_html( TB_Modules::enabled('fees') && TB_Modules::enabled('workhours') ? __('Mitgliedsbeiträge & Arbeitsstunden','club-manager') : ( TB_Modules::enabled('fees') ? __('Mitgliedsbeiträge','club-manager') : ( TB_Modules::enabled('workhours') ? __('Arbeitsstunden & Kategorien','club-manager') : __('Kategorien & Tarife','club-manager') ) ) ); ?></h1>
 

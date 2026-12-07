@@ -14,9 +14,9 @@ class TB_Menu {
         return [
             'overview' => [ __( '🏠 Übersicht', 'club-manager' ), [ 'tennis-dashboard' ] ],
             'booking'  => [ __( '🎾 Buchungen', 'club-manager' ), [ 'tennis-booking', 'tennis-recurring', 'tennis-blocked', 'tennis-courts', 'tennis-booking-extras' ] ],
-            'members'  => [ __( '👥 Mitglieder', 'club-manager' ), [ 'tennis-members', 'tennis-requests', 'tennis-join-archive', 'tennis-reminders', 'tennis-shifts', 'tennis-events', 'tennis-duplicates', 'tennis-import', 'tennis-portal', 'tennis-member-settings' ] ],
+            'members'  => [ __( '👥 Mitglieder', 'club-manager' ), [ 'tennis-members', 'tennis-requests', 'tennis-join-archive', 'tennis-reminders', 'tennis-shifts', 'tennis-events', 'tennis-tasks', 'tennis-duplicates', 'tennis-import', 'tennis-portal', 'tennis-member-settings' ] ],
             'email'    => [ __( '✉️ E-Mail', 'club-manager' ), [ 'tennis-email' ] ],
-            'finance'  => [ __( '💶 Finanzen', 'club-manager' ), [ 'tennis-treasurer', 'tennis-fees', 'tennis-tab', 'tennis-donations', 'tennis-open-bookings', 'tennis-bank', 'tennis-budget', 'tennis-cash-audit' ] ],
+            'finance'  => [ __( '💶 Finanzen', 'club-manager' ), [ 'tennis-treasurer', 'tennis-fees', 'tennis-tab', 'tennis-donations', 'tennis-open-bookings', 'tennis-bank', 'tennis-payouts', 'tennis-budget', 'tennis-cash-audit' ] ],
             'reports'  => [ __( '📊 Auswertungen', 'club-manager' ), [ 'tennis-reports', 'tennis-board-report', 'tennis-utilization', 'tennis-bsb' ] ],
             'facility' => [ __( '🛠 Anlage & Geräte', 'club-manager' ), [ 'tennis-defects', 'tennis-inventory', 'tennis-meters' ] ],
             'docs'     => [ __( '📄 Protokolle & Dokumente', 'club-manager' ), [ 'tennis-minutes', 'tennis-documents' ] ],

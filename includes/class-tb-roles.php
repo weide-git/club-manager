@@ -215,6 +215,8 @@ class TB_Roles {
             'tennis-donations'        => null,                 // Admin-only
             'tennis-events'           => ['tb_manage_events'],       // Veranstaltungen (nur wenn Modul aktiv)
             'tennis-tab'              => ['tb_manage_tab'],          // Getränke & Verzehr (nur wenn Modul aktiv)
+            'tennis-payouts'          => ['tb_manage_finance'],      // Auszahlungen (nur wenn Modul aktiv)
+            'tennis-tasks'            => ['tb_manage_work_hours'],   // Aufgaben (nur wenn Modul aktiv)
             'tennis-shifts'           => ['tb_manage_work_hours'],   // Dienstpläne (nur wenn Modul aktiv)
             'tennis-treasurer'        => ['tb_manage_finance','tb_view_finance'],// Kassierer-Start, Jahresablauf, Assistent
             'tennis-budget'           => ['tb_manage_finance','tb_view_finance'],// Wirtschaftsplan (nur wenn Modul aktiv)

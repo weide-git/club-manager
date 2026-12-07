@@ -37,6 +37,7 @@ class TB_Helper_Area {
             'courts'  => [ 'module' => 'ha_courts', 'cap' => 'tb_view_bookings', 'icon' => '🎾', 'label' => __( 'Platzwart', 'club-manager' ), 'hint' => __( 'Belegung, Plätze sperren', 'club-manager' ) ],
             'inventory' => [ 'module' => 'ha_inventory', 'cap' => 'tb_manage_inventory', 'icon' => '📦', 'label' => __( 'Inventar', 'club-manager' ), 'hint' => __( 'Prüfungen, Ausleihe, Rückgabe', 'club-manager' ) ],
             'hours'   => [ 'module' => 'ha_hours', 'cap' => '', 'icon' => '⏱', 'label' => __( 'Arbeitsstunden', 'club-manager' ), 'hint' => __( 'Stunden melden, auch für mehrere', 'club-manager' ) ],
+            'tasks'   => [ 'module' => 'ha_tasks', 'cap' => '', 'icon' => '✅', 'label' => __( 'Aufgaben', 'club-manager' ), 'hint' => __( 'offene Aufgaben ansehen und abhaken', 'club-manager' ) ],
             'report'  => [ 'module' => 'ha_report', 'cap' => '', 'icon' => '⚠️', 'label' => __( 'Mangel melden', 'club-manager' ), 'hint' => __( 'etwas ist kaputt oder fehlt', 'club-manager' ) ],
         ];
     }
@@ -108,6 +109,7 @@ class TB_Helper_Area {
         elseif ( $task === 'defects' ) $h .= self::defects();
         elseif ( $task === 'report' ) $h .= self::report();
         elseif ( $task === 'hours' ) $h .= self::hours();
+        elseif ( $task === 'tasks' ) $h .= TB_Tasks::ha_view( count( $tasks ) > 1 ? self::back_link( [], __( 'Übersicht', 'club-manager' ) ) : '', self::flash() );
         elseif ( $task === 'inventory' ) $h .= self::inventory();
         elseif ( $task === 'courts' ) $h .= self::courts();
         else {

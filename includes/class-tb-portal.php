@@ -208,6 +208,7 @@ class TB_Portal {
                 wp_update_user( [ 'ID' => (int) $member->wp_user_id, 'user_email' => $upd['email'] ] );
             }
         } elseif ( $r->type === 'hours' ) {
+            if ( class_exists( 'TB_Bank' ) && TB_Bank::fees_locked( $p['date'] ?? '' ) ) return new WP_Error( 'locked', TB_Bank::fees_locked_msg( $p['date'] ) );
             $wpdb->insert( $wpdb->prefix . 'tb_work_hours', [
                 'member_id' => $member->id, 'date' => $p['date'], 'hours' => (float) $p['hours'],
                 'description' => $p['description'], 'reference' => 'Selbstmeldung #' . $r->id,

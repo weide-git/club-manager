@@ -41,7 +41,7 @@ class TB_JoinForm {
             TB_PLUGIN_URL . 'public/css/frontend.css',
             [], TB_VERSION
         );
-        TB_Captcha::enqueue(); // lädt hCaptcha/reCAPTCHA-Script, falls aktiviert
+        // Das Captcha-Skript wird nicht mehr global geladen, sondern erst in TB_Captcha::render() (nur Seiten mit Formular).
     }
 
     /**

@@ -65,7 +65,7 @@ class TB_Shortcodes {
             TB_PLUGIN_URL . 'public/css/frontend.css',
             [], TB_VERSION
         );
-        TB_Captcha::enqueue(); // reCAPTCHA-Script, falls in den Einstellungen aktiviert
+        // Captcha-Skript: nicht global, sondern erst in TB_Captcha::render() (nur Seiten mit Captcha-Feld)
         wp_enqueue_script(
             'tb-frontend',
             TB_PLUGIN_URL . 'public/js/frontend.js',

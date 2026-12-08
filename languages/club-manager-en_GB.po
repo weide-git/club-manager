@@ -1,0 +1,1953 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Club Manager\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: club-manager\n"
+
+#: class-tb-joinform.php:210
+msgid "Art der Mitgliedschaft"
+msgstr "Membership type"
+
+#: class-tb-joinform.php:216
+msgid "Bitte wählen Sie hier die Art der gewünschten Mitgliedschaft aus dem Dropdown aus"
+msgstr "Please select the type of membership you would like from the dropdown"
+
+#: class-tb-joinform.php:221
+msgid "Weitere Familienmitglieder"
+msgstr "Additional family members"
+
+#: class-tb-joinform.php:223
+msgid "Trage hier alle weiteren Personen ein, die über die Familienmitgliedschaft beitreten sollen. Felder können leer bleiben, wenn nicht benötigt."
+msgstr "Enter all other people who should join through the family membership. Fields may stay empty if not needed."
+
+#: class-tb-joinform.php:229
+msgid "Weitere Person hinzufügen"
+msgstr "Add another person"
+
+#: class-tb-joinform.php:234 class-tb-shortcodes.php:122 calendar.php:136
+msgid "Name"
+msgstr "Name"
+
+#: class-tb-joinform.php:237 class-tb-joinform.php:238 class-tb-joinform.php:426
+msgid "Vorname"
+msgstr "First name"
+
+#: class-tb-joinform.php:241 class-tb-joinform.php:242 class-tb-joinform.php:428
+msgid "Nachname"
+msgstr "Last name"
+
+#: class-tb-joinform.php:248
+msgid "Geburtsdatum (TT.MM.JJJJ)"
+msgstr "Date of birth (DD.MM.YYYY)"
+
+#: class-tb-joinform.php:253 class-tb-joinform.php:432
+msgid "Geschlecht"
+msgstr "Gender"
+
+#: class-tb-joinform.php:256 class-tb-joinform.php:435
+msgid "Männlich"
+msgstr "Male"
+
+#: class-tb-joinform.php:257 class-tb-joinform.php:436
+msgid "Weiblich"
+msgstr "Female"
+
+#: class-tb-joinform.php:258 class-tb-joinform.php:437
+msgid "Divers"
+msgstr "Other"
+
+#: class-tb-joinform.php:263
+msgid "Strasse und Hausnummer"
+msgstr "Street and house number"
+
+#: class-tb-joinform.php:268
+msgid "PLZ, Wohnort"
+msgstr "Postcode, town"
+
+#: class-tb-joinform.php:273 class-tb-portal.php:402 calendar.php:141
+msgid "E-Mail"
+msgstr "Email"
+
+#: class-tb-joinform.php:276 class-tb-joinform.php:277
+msgid "E-Mail-Adresse"
+msgstr "Email address"
+
+#: class-tb-joinform.php:280 class-tb-joinform.php:281
+msgid "E-Mail bestätigen"
+msgstr "Confirm email"
+
+#: class-tb-joinform.php:289
+#, php-format
+msgid "Ich/Wir wünschen unter Anerkennung der Satzung und der Vereinsordnungen ab sofort meinen/unseren Beitritt zum %s."
+msgstr "I/We hereby apply to join %s with immediate effect, accepting the statutes and club rules."
+
+#: class-tb-joinform.php:290
+#, php-format
+msgid "%s lesen"
+msgstr "Read %s"
+
+#: class-tb-joinform.php:297
+msgid "Den laufenden Jahresbeitrag bitte ich mittels Lastschrift von meinem Girokonto bei Fälligkeit einzuziehen."
+msgstr "Please collect the current annual fee by direct debit from my bank account when due."
+
+#: class-tb-joinform.php:304
+msgid "Ich willige ein, dass diese Website meine übermittelten Informationen speichert, sodass meine Anfrage beantwortet werden kann."
+msgstr "I consent to this website storing the information I submit so that my request can be answered."
+
+#: class-tb-joinform.php:309
+msgid "IBAN"
+msgstr "IBAN"
+
+#: class-tb-joinform.php:314
+msgid "Bank"
+msgstr "Bank"
+
+#: class-tb-joinform.php:323 class-tb-joinform.php:503 class-tb-joinform.php:511
+msgid "Beitrittsantrag senden"
+msgstr "Submit membership application"
+
+#: class-tb-joinform.php:332
+msgid "Vielen Dank für deinen Beitrittsantrag! Wir prüfen deine Angaben und melden uns in Kürze."
+msgstr "Thank you for your membership application! We will review your details and get back to you shortly."
+
+#: class-tb-joinform.php:430
+msgid "Geburtsdatum"
+msgstr "Date of birth"
+
+#: class-tb-joinform.php:439
+msgid "Entfernen"
+msgstr "Remove"
+
+#: class-tb-joinform.php:466
+msgid "Die E-Mail-Adressen stimmen nicht überein."
+msgstr "The email addresses do not match."
+
+#: class-tb-joinform.php:477
+msgid "Wird gesendet…"
+msgstr "Sending…"
+
+#: class-tb-joinform.php:500 class-tb-shortcodes.php:109
+msgid "Ein Fehler ist aufgetreten."
+msgstr "An error occurred."
+
+#: class-tb-joinform.php:507 class-tb-shortcodes.php:128
+msgid "Verbindungsfehler. Bitte versuche es erneut."
+msgstr "Connection error. Please try again."
+
+#: class-tb-joinform.php:538 class-tb-security.php:189
+msgid "Zu viele Anfragen. Bitte warte einige Minuten."
+msgstr "Too many requests. Please wait a few minutes."
+
+#: class-tb-joinform.php:561 class-tb-shifts.php:139
+msgid "Bitte Vor- und Nachname angeben."
+msgstr "Please enter first and last name."
+
+#: class-tb-joinform.php:562
+msgid "Bitte eine gültige E-Mail-Adresse angeben."
+msgstr "Please enter a valid email address."
+
+#: class-tb-joinform.php:564
+msgid "Bitte alle Einverständniserklärungen bestätigen."
+msgstr "Please confirm all declarations of consent."
+
+#: class-tb-joinform.php:567
+msgid "Ungültige Mitgliedschaftsart."
+msgstr "Invalid membership type."
+
+#: class-tb-joinform.php:572
+#, php-format
+msgid "Eine deutsche IBAN hat 22 Stellen, deine Eingabe hat %d."
+msgstr "A German IBAN has 22 characters, yours has %d."
+
+#: class-tb-joinform.php:572
+msgid "Die Prüfziffer stimmt nicht."
+msgstr "The check digits are incorrect."
+
+#: class-tb-joinform.php:573
+msgid "Die IBAN scheint nicht zu stimmen. "
+msgstr "The IBAN does not seem to be correct. "
+
+#: class-tb-joinform.php:573
+msgid " Bitte noch einmal mit der Bankkarte oder dem Kontoauszug vergleichen."
+msgstr " Please compare it again with your bank card or statement."
+
+#: class-tb-joinform.php:578
+msgid "Bitte ein gültiges Geburtsdatum im Format TT.MM.JJJJ angeben."
+msgstr "Please enter a valid date of birth in the format DD.MM.YYYY."
+
+#: class-tb-joinform.php:579
+msgid " Bitte das Geburtsdatum prüfen."
+msgstr " Please check the date of birth."
+
+#: class-tb-joinform.php:584
+msgid "Bitte Postleitzahl (5 Ziffern) und Ort angeben, z. B. „69181 Leimen“."
+msgstr "Please enter postcode (5 digits) and town, e.g. \"69181 Leimen\"."
+
+#: class-tb-joinform.php:648
+msgid "Der Antrag konnte nicht gespeichert werden. Bitte versuche es später erneut."
+msgstr "The application could not be saved. Please try again later."
+
+#: class-tb-joinform.php:684
+msgid "Familienmitgliedschaft (Angehöriger)"
+msgstr "Family membership (relative)"
+
+#: class-tb-joinform.php:688
+msgid "Familienmitglied zu: "
+msgstr "Family member of: "
+
+#: class-tb-joinform.php:720
+msgid "TB_JoinForm: Freigabe-Mail konnte nicht gesendet werden: "
+msgstr "TB_JoinForm: approval email could not be sent: "
+
+#: class-tb-joinform.php:741
+msgid "Neuer Beitrittsantrag – Freigabe erforderlich"
+msgstr "New membership application – approval required"
+
+#: class-tb-joinform.php:800
+msgid "Unbekannter Fehler (wp_mail() gab false zurück)"
+msgstr "Unknown error (wp_mail() returned false)"
+
+#: class-tb-joinform.php:830 class-tb-joinform.php:904 class-tb-portal.php:191
+msgid "Mitglied nicht gefunden."
+msgstr "Member not found."
+
+#: class-tb-joinform.php:832
+msgid "Dieser Antrag wurde bereits freigegeben oder abgelehnt – eine Freigabe-Anfrage kann nur für offene Anträge erneut verschickt werden."
+msgstr "This application has already been approved or rejected – an approval request can only be resent for open applications."
+
+#: class-tb-joinform.php:882
+msgid "Freigabe-Mail konnte nicht gesendet werden (siehe Fehlerprotokoll unter Einstellungen)."
+msgstr "Approval email could not be sent (see error log under Settings)."
+
+#: class-tb-joinform.php:895
+msgid "Ungültiger Freigabe-Link."
+msgstr "Invalid approval link."
+
+#: class-tb-joinform.php:909
+msgid "Bereits bearbeitet"
+msgstr "Already processed"
+
+#: class-tb-joinform.php:910
+#, php-format
+msgid "Der Beitrittsantrag von %s %s wurde bereits bearbeitet (Status: %s)."
+msgstr "The membership application of %s %s has already been processed (status: %s)."
+
+#: class-tb-joinform.php:918
+msgid "Der Freigabe-Link ist ungültig oder abgelaufen."
+msgstr "The approval link is invalid or has expired."
+
+#: class-tb-joinform.php:968
+#, php-format
+msgid "%s %s wurde erfolgreich als Mitglied freigeschaltet (Mitgliedsnummer %s). %d weitere(s) Familienmitglied(er) wurden ebenfalls freigegeben. Willkommensmails wurden versendet."
+msgstr "%s %s has been successfully activated as a member (membership no. %s). %d additional family member(s) were approved as well. Welcome emails have been sent."
+
+#: class-tb-joinform.php:970
+#, php-format
+msgid "%s %s wurde erfolgreich als Mitglied freigeschaltet (Mitgliedsnummer %s). Eine Willkommensmail wurde versendet."
+msgstr "%s %s has been successfully activated as a member (membership no. %s). A welcome email has been sent."
+
+#: class-tb-joinform.php:974
+msgid "Beitritt freigegeben ✓"
+msgstr "Membership approved ✓"
+
+#: class-tb-joinform.php:1035
+msgid "Willkommen im {vereinsname}!"
+msgstr "Welcome to {vereinsname}!"
+
+#: class-tb-joinform.php:1075
+#, php-format
+msgid "Liebe Familie %s"
+msgstr "Dear %s family"
+
+#: class-tb-joinform.php:1078
+#, php-format
+msgid "Hallo %s"
+msgstr "Hello %s"
+
+#: class-tb-joinform.php:1104
+msgid "Zur Website"
+msgstr "To the website"
+
+#: class-tb-waitlist.php:33
+msgid "Die Warteliste ist nicht verfügbar."
+msgstr "The waiting list is not available."
+
+#: class-tb-waitlist.php:43
+msgid "Ungültiger Zeitslot."
+msgstr "Invalid time slot."
+
+#: class-tb-waitlist.php:46 class-tb-security.php:357
+msgid "Ungültiger Platz."
+msgstr "Invalid court."
+
+#: class-tb-waitlist.php:47
+msgid "Der Zeitslot liegt in der Vergangenheit."
+msgstr "The time slot is in the past."
+
+#: class-tb-waitlist.php:48
+msgid "Dieser Zeitslot ist frei – bitte direkt buchen."
+msgstr "This time slot is free – please book it directly."
+
+#: class-tb-waitlist.php:49
+msgid "Bitte gib deinen Namen an."
+msgstr "Please enter your name."
+
+#: class-tb-waitlist.php:50
+msgid "Bitte gib eine gültige E-Mail-Adresse an."
+msgstr "Please enter a valid email address."
+
+#: class-tb-waitlist.php:54
+msgid "Du stehst für diesen Termin bereits auf der Warteliste."
+msgstr "You are already on the waiting list for this slot."
+
+#: class-tb-waitlist.php:57
+#, php-format
+msgid "Du kannst dich für höchstens %d Termine gleichzeitig eintragen."
+msgstr "You can sign up for at most %d slots at the same time."
+
+#: class-tb-waitlist.php:66
+#, php-format
+msgid "Hallo %s,\n\ndu stehst auf der Warteliste für:\n%s\n\nSobald der Termin frei wird, melden wir uns per E-Mail. Gebucht wird nichts automatisch.\n\nVon der Warteliste entfernen: %s\n\nViele Grüße\n%s"
+msgstr "Hello %s,\n\nyou are on the waiting list for:\n%s\n\nWe will email you as soon as the slot becomes free. Nothing is booked automatically.\n\nRemove from the waiting list: %s\n\nKind regards\n%s"
+
+#: class-tb-waitlist.php:81
+msgid "Du stehst jetzt auf der Warteliste. Wir benachrichtigen dich per E-Mail, sobald der Termin frei wird."
+msgstr "You are now on the waiting list. We will notify you by email as soon as the slot becomes free."
+
+#: class-tb-waitlist.php:89
+msgid "Du wurdest von der Warteliste entfernt."
+msgstr "You have been removed from the waiting list."
+
+#: class-tb-waitlist.php:89
+msgid "Dieser Eintrag existiert nicht mehr."
+msgstr "This entry no longer exists."
+
+#: class-tb-waitlist.php:166
+msgid "Platz wieder frei: "
+msgstr "Court available again: "
+
+#: class-tb-waitlist.php:167
+#, php-format
+msgid "Hallo %s,\n\ngute Nachricht: Dieser Termin ist wieder frei:\n%s\n\nDu hast die nächsten %d Stunden (bis ca. %s Uhr) Vorrang. Jetzt buchen:\n%s\n\nBitte buche selbst – es wird nichts automatisch gebucht. Danach geht der Termin an den Nächsten auf der Liste.\n\nNicht mehr interessiert? Von der Warteliste entfernen: %s\n\nViele Grüße\n%s"
+msgstr "Hello %s,\n\ngood news: this slot is available again:\n%s\n\nYou have priority for the next %d hours (until about %s). Book now:\n%s\n\nPlease book it yourself – nothing is booked automatically. After that the slot goes to the next person on the list.\n\nNo longer interested? Remove yourself from the waiting list: %s\n\nKind regards\n%s"
+
+#: class-tb-defects.php:48
+msgid "Außenanlage"
+msgstr "Outdoor area"
+
+#: class-tb-defects.php:99
+msgid "Bitte kurz beschreiben, was kaputt ist."
+msgstr "Please briefly describe what is broken."
+
+#: class-tb-defects.php:130
+msgid "Die Meldung konnte nicht gespeichert werden."
+msgstr "The report could not be saved."
+
+#: class-tb-defects.php:133
+msgid "Gemeldet über "
+msgstr "Reported via "
+
+#: class-tb-defects.php:137
+msgid " wurde gespeichert. "
+msgstr " was saved. "
+
+#: class-tb-defects.php:147
+msgid "Höchstens "
+msgstr "At most "
+
+#: class-tb-defects.php:182 class-tb-defects.php:225
+msgid "Meldung nicht gefunden."
+msgstr "Report not found."
+
+#: class-tb-defects.php:191
+msgid "Bitte kurz eintragen, was gemacht wurde (Feld „Erledigt durch / Ergebnis“ oder Notiz)."
+msgstr "Please enter what was done (field \"Done by / result\" or note)."
+
+#: class-tb-defects.php:205
+msgid "Zuständig: "
+msgstr "Responsible: "
+
+#: class-tb-defects.php:260
+msgid "<p>Es wurde ein neuer Mangel gemeldet"
+msgstr "<p>A new defect has been reported"
+
+#: class-tb-defects.php:262
+msgid " Foto(s) angehängt – im Club Manager ansehen.</p>"
+msgstr " photo(s) attached – view in Club Manager.</p>"
+
+#: class-tb-defects.php:263
+msgid "\">Meldung im Club Manager öffnen</a></p>"
+msgstr "\">Open report in Club Manager</a></p>"
+
+#: class-tb-defects.php:272
+msgid ",</p><p>dir wurde dieser Mangel zugewiesen:</p>"
+msgstr ",</p><p>this defect has been assigned to you:</p>"
+
+#: class-tb-defects.php:273
+msgid "\">Meldung öffnen</a></p>"
+msgstr "\">Open report</a></p>"
+
+#: class-tb-defects.php:283
+msgid "<p>danke für deine Meldung! Wir kümmern uns darum.</p>"
+msgstr "<p>thank you for your report! We will take care of it.</p>"
+
+#: class-tb-defects.php:283
+msgid "<p>Viele Grüße<br>"
+msgstr "<p>Kind regards<br>"
+
+#: class-tb-defects.php:284
+msgid "Danke für deine Mängelmeldung "
+msgstr "Thank you for your defect report "
+
+#: class-tb-defects.php:286
+msgid "der von dir gemeldete Mangel ist erledigt."
+msgstr "the defect you reported has been resolved."
+
+#: class-tb-defects.php:286
+msgid "wir haben uns deine Meldung angesehen und dabei keinen Handlungsbedarf festgestellt."
+msgstr "we have looked at your report and found that no action is needed."
+
+#: class-tb-defects.php:287
+msgid "<p>Danke fürs Melden!<br>"
+msgstr "<p>Thanks for reporting!<br>"
+
+#: class-tb-defects.php:288
+msgid "Deine Mängelmeldung "
+msgstr "Your defect report "
+
+#: class-tb-defects.php:319
+msgid "Wo?"
+msgstr "Where?"
+
+#: class-tb-defects.php:319
+msgid "bitte wählen"
+msgstr "please select"
+
+#: class-tb-defects.php:324
+msgid "Was ist kaputt oder fehlt?"
+msgstr "What is broken or missing?"
+
+#: class-tb-defects.php:324
+msgid "z. B. Netzkurbel klemmt, Linie lose, Dusche tropft"
+msgstr "e.g. net crank stuck, line loose, shower dripping"
+
+#: class-tb-defects.php:325
+msgid "Genauer beschrieben"
+msgstr "More details"
+
+#: class-tb-defects.php:325 class-tb-defects.php:330
+msgid "optional"
+msgstr "optional"
+
+#: class-tb-defects.php:326
+msgid "Es besteht Verletzungsgefahr oder Gefahr für Personen."
+msgstr "There is a risk of injury or danger to people."
+
+#: class-tb-defects.php:327
+msgid "Fotos"
+msgstr "Photos"
+
+#: class-tb-defects.php:327
+#, php-format
+msgid "optional, bis zu %d – Kamera oder Galerie"
+msgstr "optional, up to %d – camera or gallery"
+
+#: class-tb-defects.php:330
+msgid "Dein Name"
+msgstr "Your name"
+
+#: class-tb-defects.php:331
+msgid "Deine E-Mail"
+msgstr "Your email"
+
+#: class-tb-defects.php:331
+msgid "optional – dann sagen wir Bescheid, wenn es erledigt ist"
+msgstr "optional – we will let you know when it is resolved"
+
+#: class-tb-defects.php:331
+msgid "optional, für Rückfragen"
+msgstr "optional, in case of questions"
+
+#: class-tb-defects.php:334
+msgid "Die Angaben und Fotos werden nur zur Bearbeitung der Meldung durch den Verein verwendet."
+msgstr "The details and photos are only used by the club to process the report."
+
+#: class-tb-defects.php:336 class-tb-portal.php:344
+msgid "Mangel melden"
+msgstr "Report a defect"
+
+#: class-tb-defects.php:353
+msgid "Weiteren Mangel melden"
+msgstr "Report another defect"
+
+#: class-tb-defects.php:365
+msgid "Deine letzten Meldungen"
+msgstr "Your latest reports"
+
+#: class-tb-defects.php:365 class-tb-work-reports.php:99 class-tb-portal.php:415
+msgid "Datum"
+msgstr "Date"
+
+#: class-tb-defects.php:365
+msgid "Was"
+msgstr "What"
+
+#: class-tb-defects.php:365
+msgid "Stand"
+msgstr "Status"
+
+#: class-tb-defects.php:385 class-tb-defects.php:403
+msgid "Die Fotos sind zusammen zu groß. Bitte weniger oder kleinere Fotos wählen."
+msgstr "The photos are too large together. Please choose fewer or smaller photos."
+
+#: class-tb-defects.php:386 class-tb-defects.php:405 class-tb-defects.php:408
+msgid "Nicht verfügbar."
+msgstr "Not available."
+
+#: class-tb-defects.php:389 class-tb-work-reports.php:172
+msgid "Danke für deine Meldung!"
+msgstr "Thank you for your report!"
+
+#: class-tb-defects.php:390 class-tb-work-reports.php:173
+msgid "Es wurden in kurzer Zeit sehr viele Meldungen abgeschickt. Bitte später erneut versuchen."
+msgstr "Very many reports were submitted in a short time. Please try again later."
+
+#: class-tb-defects.php:392
+msgid "Die Seite war zu lange offen. Bitte neu laden und erneut absenden."
+msgstr "The page was open too long. Please reload and submit again."
+
+#: class-tb-defects.php:399 class-tb-defects.php:412
+msgid "Danke! Deine Meldung ist eingegangen"
+msgstr "Thank you! Your report has been received"
+
+#: class-tb-defects.php:399
+msgid ". Wir kümmern uns darum."
+msgstr ". We will take care of it."
+
+#: class-tb-work-reports.php:95
+msgid "Weitere Stunden melden"
+msgstr "Report more hours"
+
+#: class-tb-work-reports.php:100 class-tb-portal.php:435
+msgid "Was wurde gemacht?"
+msgstr "What was done?"
+
+#: class-tb-work-reports.php:100
+msgid "z. B. Plätze gekehrt, Hecke geschnitten"
+msgstr "e.g. swept the courts, trimmed the hedge"
+
+#: class-tb-work-reports.php:101 class-tb-work-reports.php:118 class-tb-portal.php:434
+msgid "Stunden"
+msgstr "Hours"
+
+#: class-tb-work-reports.php:103
+msgid "Weitere Person"
+msgstr "Another person"
+
+#: class-tb-work-reports.php:103
+#, php-format
+msgid "Für mehrere Helfer gleichzeitig (bis zu %d)."
+msgstr "For several helpers at once (up to %d)."
+
+#: class-tb-work-reports.php:106
+msgid "Die Meldung wird vom Vorstand geprüft und erst dann den Stunden des Mitglieds gutgeschrieben. Die Angaben werden nur dafür verwendet."
+msgstr "The board will review the report before the hours are credited to the member. The details are only used for this purpose."
+
+#: class-tb-work-reports.php:107 class-tb-portal.php:436
+msgid "Stunden melden"
+msgstr "Report hours"
+
+#: class-tb-work-reports.php:119 class-tb-work-reports.php:119
+msgid "Zeile entfernen"
+msgstr "Remove row"
+
+#: class-tb-work-reports.php:134 class-tb-portal.php:158
+msgid "Bitte ein gültiges Datum angeben."
+msgstr "Please enter a valid date."
+
+#: class-tb-work-reports.php:135 class-tb-portal.php:159
+msgid "Arbeitsstunden können nicht für die Zukunft gemeldet werden."
+msgstr "Work hours cannot be reported for the future."
+
+#: class-tb-work-reports.php:136 class-tb-portal.php:160
+msgid "Das Datum liegt zu weit zurück."
+msgstr "The date is too far in the past."
+
+#: class-tb-work-reports.php:137 class-tb-portal.php:162
+msgid "Bitte kurz beschreiben, was gemacht wurde."
+msgstr "Please briefly describe what was done."
+
+#: class-tb-work-reports.php:143
+msgid "Bitte Vor- und Nachnamen vollständig angeben."
+msgstr "Please enter first and last name in full."
+
+#: class-tb-work-reports.php:145
+#, php-format
+msgid "Bitte zwischen 0,25 und %s Stunden je Person angeben."
+msgstr "Please enter between 0.25 and %s hours per person."
+
+#: class-tb-work-reports.php:148
+msgid "Bitte mindestens eine Person angeben."
+msgstr "Please enter at least one person."
+
+#: class-tb-work-reports.php:149
+msgid "Bitte höchstens "
+msgstr "Please report at most "
+
+#: class-tb-work-reports.php:149
+msgid " Personen auf einmal melden."
+msgstr " people at once."
+
+#: class-tb-work-reports.php:150
+msgid "Es liegen derzeit sehr viele offene Meldungen vor. Bitte später noch einmal versuchen."
+msgstr "There are currently a lot of open reports. Please try again later."
+
+#: class-tb-work-reports.php:166
+#, php-format
+msgid "Über die Webseite wurden Arbeitsstunden gemeldet (%d Person%s, %s: %s).\n\nPrüfen und bestätigen: %s\n"
+msgstr "Work hours were reported via the website (%d person%s, %s: %s).\n\nReview and confirm: %s\n"
+
+#: class-tb-work-reports.php:178
+#, php-format
+msgid "Danke! %s eingegangen. Der Vorstand prüft sie und schreibt die Stunden gut."
+msgstr "Thank you! %s received. The board will review it and credit the hours."
+
+#: class-tb-work-reports.php:178
+msgid "Deine Meldung ist"
+msgstr "Your report is"
+
+#: class-tb-work-reports.php:216
+msgid " (Webmeldung von „"
+msgstr " (web report from \""
+
+#: class-tb-work-reports.php:216
+msgid "“ bestätigt)"
+msgstr "\" confirmed)"
+
+#: class-tb-booking-reminder.php:42
+#, php-format
+msgid "Hallo %s,\n\nerinnerst du dich? Deine Platzbuchung steht an:\n\n%s\n%s, %s–%s Uhr\n"
+msgstr "Hello %s,\n\ndo you remember? You have a court booking coming up:\n\n%s\n%s, %s–%s\n"
+
+#: class-tb-booking-reminder.php:45
+msgid "\nKannst du nicht kommen? Bitte gib den Platz frei, damit andere ihn nutzen können:\n"
+msgstr "\nCan't make it? Please release the court so others can use it:\n"
+
+#: class-tb-booking-reminder.php:47 class-tb-portal.php:273
+msgid "\nViele Grüße\n"
+msgstr "\nKind regards\n"
+
+#: class-tb-ajax.php:37
+msgid "Ungültige Parameter."
+msgstr "Invalid parameters."
+
+#: class-tb-ajax.php:56
+msgid "Anmeldung erforderlich."
+msgstr "Login required."
+
+#: class-tb-ajax.php:87
+msgid "Buchung bestätigt! Du erhältst eine Bestätigungs-E-Mail."
+msgstr "Booking confirmed! You will receive a confirmation email."
+
+#: class-tb-ajax.php:106 class-tb-payments.php:246
+msgid "Zahlung konnte nicht gestartet werden"
+msgstr "Payment could not be started"
+
+#: class-tb-ajax.php:107
+msgid "Die Zahlung konnte gerade nicht gestartet werden. Der Platz wurde nicht gebucht – bitte versuche es später noch einmal."
+msgstr "The payment could not be started just now. The court was not booked – please try again later."
+
+#: class-tb-ajax.php:127 class-tb-payments.php:243
+msgid "Buchung nicht gefunden."
+msgstr "Booking not found."
+
+#: class-tb-ajax.php:137
+msgid "Buchung storniert."
+msgstr "Booking cancelled."
+
+#: class-tb-ajax.php:217 class-tb-ajax.php:220 class-tb-ajax.php:243
+msgid "Private Feier"
+msgstr "Private event"
+
+#: class-tb-ajax.php:291 class-tb-ajax.php:293 calendar-public.php:55
+msgid "Gesperrt"
+msgstr "Blocked"
+
+#: class-tb-portal.php:113 class-tb-portal.php:153
+msgid "Diese Funktion ist nicht verfügbar."
+msgstr "This function is not available."
+
+#: class-tb-portal.php:114
+msgid "Du hast bereits einen offenen Änderungswunsch. Bitte warte auf die Bearbeitung oder ziehe ihn zurück."
+msgstr "You already have an open change request. Please wait for it to be processed or withdraw it."
+
+#: class-tb-portal.php:121
+msgid " ist zu lang."
+msgstr " is too long."
+
+#: class-tb-portal.php:122
+msgid ": bitte eine gültige E-Mail-Adresse angeben."
+msgstr ": please enter a valid email address."
+
+#: class-tb-portal.php:123
+msgid "Die E-Mail-Adresse darf nicht leer sein."
+msgstr "The email address must not be empty."
+
+#: class-tb-portal.php:124
+msgid "Bitte eine gültige PLZ angeben."
+msgstr "Please enter a valid postcode."
+
+#: class-tb-portal.php:136
+msgid "Die IBAN ist ungültig. Bitte prüfe die Eingabe."
+msgstr "The IBAN is invalid. Please check your entry."
+
+#: class-tb-portal.php:137
+msgid "Die BIC ist ungültig (8 oder 11 Zeichen) – sie kann auch leer bleiben."
+msgstr "The BIC is invalid (8 or 11 characters) – it may also be left empty."
+
+#: class-tb-portal.php:138
+msgid "Bitte den Kontoinhaber angeben."
+msgstr "Please enter the account holder."
+
+#: class-tb-portal.php:139
+msgid "Bitte bestätige die Einzugsermächtigung für die neue Bankverbindung."
+msgstr "Please confirm the direct debit mandate for the new bank details."
+
+#: class-tb-portal.php:144
+msgid "Es wurden keine Änderungen vorgenommen."
+msgstr "No changes were made."
+
+#: class-tb-portal.php:161
+#, php-format
+msgid "Bitte zwischen 0,25 und %s Stunden angeben."
+msgstr "Please enter between 0.25 and %s hours."
+
+#: class-tb-portal.php:163
+msgid "Die Beschreibung ist zu lang (max. 200 Zeichen)."
+msgstr "The description is too long (max. 200 characters)."
+
+#: class-tb-portal.php:164
+msgid "Es liegen bereits 10 offene Meldungen vor – bitte warte auf die Bearbeitung."
+msgstr "There are already 10 open reports – please wait until they are processed."
+
+#: class-tb-portal.php:189 class-tb-portal.php:228
+msgid "Der Antrag ist nicht mehr offen."
+msgstr "The request is no longer open."
+
+#: class-tb-portal.php:259
+msgid "Änderung der Mitgliedsdaten"
+msgstr "Change of membership data"
+
+#: class-tb-portal.php:264
+msgid "Neuer Antrag im Mitgliederbereich: "
+msgstr "New request in the member area: "
+
+#: class-tb-portal.php:265
+#, php-format
+msgid "%s hat im Mitgliederbereich einen Antrag gestellt (%s).\n\nBearbeiten: %s\n"
+msgstr "%s submitted a request in the member area (%s).\n\nProcess it: %s\n"
+
+#: class-tb-portal.php:270
+msgid "Dein Antrag wurde genehmigt"
+msgstr "Your request has been approved"
+
+#: class-tb-portal.php:270
+msgid "Dein Antrag wurde abgelehnt"
+msgstr "Your request has been rejected"
+
+#: class-tb-portal.php:271
+#, php-format
+msgid "Hallo %s,\n\ndein Antrag (%s) wurde %s.\n"
+msgstr "Hello %s,\n\nyour request (%s) has been %s.\n"
+
+#: class-tb-portal.php:272
+msgid "\nBegründung: "
+msgstr "\nReason: "
+
+#: class-tb-portal.php:290
+msgid " (nur Administratoren)"
+msgstr " (administrators only)"
+
+#: class-tb-portal.php:313
+msgid "⏳ wird geprüft"
+msgstr "⏳ under review"
+
+#: class-tb-portal.php:313
+msgid "↩️ zurückgezogen"
+msgstr "↩️ withdrawn"
+
+#: class-tb-portal.php:326
+msgid "Bitte melde dich mit deinem Mitglieder-Zugang an."
+msgstr "Please log in with your member account."
+
+#: class-tb-portal.php:327
+msgid "Benutzername oder E-Mail"
+msgstr "Username or email"
+
+#: class-tb-portal.php:327 class-tb-shortcodes.php:111 calendar.php:124
+msgid "Anmelden"
+msgstr "Log in"
+
+#: class-tb-portal.php:328
+msgid "Passwort vergessen / erstmals festlegen"
+msgstr "Forgot password / set for the first time"
+
+#: class-tb-portal.php:334
+msgid "Dein Zugang ist (noch) keinem aktiven Mitglied zugeordnet. Bitte wende dich an den Verein."
+msgstr "Your account is not (yet) linked to an active member. Please contact the club."
+
+#: class-tb-portal.php:342
+msgid "Meine Daten"
+msgstr "My data"
+
+#: class-tb-portal.php:343
+msgid "Arbeitsstunden"
+msgstr "Work hours"
+
+#: class-tb-portal.php:345
+msgid "Protokolle"
+msgstr "Minutes"
+
+#: class-tb-portal.php:346
+msgid "Dokumente"
+msgstr "Documents"
+
+#: class-tb-portal.php:376
+msgid "Zurückziehen"
+msgstr "Withdraw"
+
+#: class-tb-portal.php:386
+msgid "Hier kannst du deine Kontaktdaten ändern. Die Änderung wird nach einer kurzen Prüfung durch den Verein übernommen."
+msgstr "Here you can change your contact details. The change takes effect after a short review by the club."
+
+#: class-tb-portal.php:391
+msgid "Dein Änderungswunsch wird geprüft"
+msgstr "Your change request is being reviewed"
+
+#: class-tb-portal.php:397
+msgid "Straße und Hausnummer"
+msgstr "Street and house number"
+
+#: class-tb-portal.php:398
+msgid "PLZ"
+msgstr "Postcode"
+
+#: class-tb-portal.php:399
+msgid "Ort"
+msgstr "Town"
+
+#: class-tb-portal.php:400 calendar.php:146 email-admin_notify.php:17
+msgid "Telefon"
+msgstr "Phone"
+
+#: class-tb-portal.php:401
+msgid "Mobil"
+msgstr "Mobile"
+
+#: class-tb-portal.php:403
+msgid "2. E-Mail (optional)"
+msgstr "2nd email (optional)"
+
+#: class-tb-portal.php:406
+msgid "Bankverbindung ändern (optional)"
+msgstr "Change bank details (optional)"
+
+#: class-tb-portal.php:406
+#, php-format
+msgid "Aktuell hinterlegt: %s"
+msgstr "Currently on file: %s"
+
+#: class-tb-portal.php:406
+msgid "Nur ausfüllen, wenn sich deine Bankverbindung ändert."
+msgstr "Only fill in if your bank details change."
+
+#: class-tb-portal.php:408
+msgid "Kontoinhaber"
+msgstr "Account holder"
+
+#: class-tb-portal.php:409
+#, php-format
+msgid "Ich ermächtige %s, Mitgliedsbeiträge von diesem Konto per SEPA-Lastschrift einzuziehen."
+msgstr "I authorise %s to collect membership fees from this account by SEPA direct debit."
+
+#: class-tb-portal.php:411
+msgid "Änderung beantragen"
+msgstr "Request change"
+
+#: class-tb-portal.php:415
+msgid "Bisherige Änderungswünsche"
+msgstr "Previous change requests"
+
+#: class-tb-portal.php:415 class-tb-portal.php:440 my-bookings.php:16
+msgid "Status"
+msgstr "Status"
+
+#: class-tb-portal.php:427
+msgid "Hier kannst du geleistete Arbeitsstunden melden. Sie werden nach Bestätigung durch den Verein angerechnet."
+msgstr "Here you can report work hours you have done. They are credited once the club has confirmed them."
+
+#: class-tb-portal.php:428
+#, php-format
+msgid "Angerechnet %d: %s Stunden"
+msgstr "Credited %d: %s hours"
+
+#: class-tb-portal.php:429
+#, php-format
+msgid " (Soll: %s)"
+msgstr " (target: %s)"
+
+#: class-tb-portal.php:435
+msgid "z.B. Plätze abgezogen, Hecke geschnitten"
+msgstr "e.g. swept the courts, trimmed the hedge"
+
+#: class-tb-portal.php:440
+msgid "Meine Meldungen"
+msgstr "My reports"
+
+#: class-tb-portal.php:440
+msgid "Std."
+msgstr "hrs"
+
+#: class-tb-portal.php:440
+msgid "Tätigkeit"
+msgstr "Activity"
+
+#: class-tb-portal.php:466
+msgid "Danke! Dein Änderungswunsch wurde übermittelt und wird geprüft."
+msgstr "Thank you! Your change request has been submitted and will be reviewed."
+
+#: class-tb-portal.php:473
+msgid "Danke! Deine Meldung wurde übermittelt und wird geprüft."
+msgstr "Thank you! Your report has been submitted and will be reviewed."
+
+#: class-tb-portal.php:484
+msgid "Zurückziehen nicht möglich."
+msgstr "Withdrawing is not possible."
+
+#: class-tb-portal.php:484
+msgid "Der Antrag wurde zurückgezogen."
+msgstr "The request has been withdrawn."
+
+#: class-tb-events.php:93
+msgid "<h2 style=\"font-size:17px;margin:16px 0 6px\">🍽 Ich bringe mit</h2><p style=\"font-size:13px;color:#646970;margin:0 0 6px\">Optional – so wird alles abgedeckt und nichts doppelt gebracht. Du kannst es später über deinen Link ändern.</p>"
+msgstr "<h2 style=\"font-size:17px;margin:16px 0 6px\">🍽 I will bring</h2><p style=\"font-size:13px;color:#646970;margin:0 0 6px\">Optional – so everything is covered and nothing is brought twice. You can change it later via your link.</p>"
+
+#: class-tb-events.php:173
+msgid "\nTeilnahmegebühr: "
+msgstr "\nParticipation fee: "
+
+#: class-tb-events.php:182
+msgid "Wenn du doch nicht kommen kannst, melde dich bitte beim Vorstand."
+msgstr "If you cannot make it after all, please let the board know."
+
+#: class-tb-events.php:186
+msgid "Einladung: "
+msgstr "Invitation: "
+
+#: class-tb-events.php:187
+msgid "Erinnerung an deine Antwort: "
+msgstr "Reminder about your reply: "
+
+#: class-tb-events.php:188
+#, php-format
+msgid "Erinnerung: %1$s am %2$s"
+msgstr "Reminder: %1$s on %2$s"
+
+#: class-tb-events.php:188
+msgid "Offene Teilnahmegebühr: "
+msgstr "Outstanding participation fee: "
+
+#: class-tb-events.php:189
+msgid "Zusage bestätigt: "
+msgstr "Confirmation of your acceptance: "
+
+#: class-tb-events.php:189
+msgid "Teilnahmegebühr: "
+msgstr "Participation fee: "
+
+#: class-tb-events.php:189
+msgid "Zahlungsinfos bekommst du vom Verein."
+msgstr "You will receive payment details from the club."
+
+#: class-tb-events.php:191
+msgid "Platz frei: "
+msgstr "Spot available: "
+
+#: class-tb-events.php:192
+msgid "Abmeldung bestätigt: "
+msgstr "Cancellation confirmed: "
+
+#: class-tb-events.php:193
+msgid "Dein Link: "
+msgstr "Your link: "
+
+#: class-tb-events.php:247
+msgid "<label>Anzahl Personen (mit dir)<select name=\"persons\" class=\"in\">"
+msgstr "<label>Number of people (including you)<select name=\"persons\" class=\"in\">"
+
+#: class-tb-events.php:248
+msgid "<label>Anzahl Personen (mit dir)<input type=\"number\" name=\"persons\" class=\"in\" min=\"1\" max=\""
+msgstr "<label>Number of people (including you)<input type=\"number\" name=\"persons\" class=\"in\" min=\"1\" max=\""
+
+#: class-tb-events.php:256
+msgid "Danke, deine Zusage ist eingetragen. Eine Bestätigung kommt per Mail."
+msgstr "Thank you, your acceptance has been registered. A confirmation will follow by email."
+
+#: class-tb-events.php:256
+msgid "Die Veranstaltung ist voll. Du stehst auf der Warteliste und bekommst Bescheid, sobald ein Platz frei wird."
+msgstr "The event is full. You are on the waiting list and will be notified as soon as a spot becomes free."
+
+#: class-tb-events.php:257
+msgid "Danke für deine Antwort – schade, dass du nicht dabei bist."
+msgstr "Thank you for your reply – sorry you can't make it."
+
+#: class-tb-events.php:257
+msgid "Du bist abgemeldet. Danke für die Info!"
+msgstr "You have been unregistered. Thanks for letting us know!"
+
+#: class-tb-events.php:258
+msgid "Diese Veranstaltung ist nicht mehr offen für Änderungen."
+msgstr "This event is no longer open for changes."
+
+#: class-tb-events.php:258
+msgid "Die Anmeldefrist ist leider vorbei."
+msgstr "Unfortunately the registration deadline has passed."
+
+#: class-tb-events.php:258
+msgid "Abmelden ist hier nicht per Link vorgesehen. Bitte melde dich beim Vorstand."
+msgstr "Unregistering via link is not possible here. Please contact the board."
+
+#: class-tb-events.php:259
+msgid "Danke! Wenn die Angaben passen, haben wir dir eine Mail mit deinem persönlichen Link geschickt (auch im Spam-Ordner nachsehen)."
+msgstr "Thank you! If the details match, we have sent you an email with your personal link (please also check your spam folder)."
+
+#: class-tb-events.php:266
+msgid "Diese Veranstaltung wurde nicht gefunden oder ist nicht mehr verfügbar."
+msgstr "This event was not found or is no longer available."
+
+#: class-tb-events.php:289
+msgid "<div class=\"err\">Mindestens einer der gewählten Beiträge war inzwischen schon vergeben und wurde nicht eingetragen.</div>"
+msgstr "<div class=\"err\">At least one of the chosen items had already been taken in the meantime and was not registered.</div>"
+
+#: class-tb-events.php:290
+msgid "✅ Du hast zugesagt"
+msgstr "✅ You have accepted"
+
+#: class-tb-events.php:290
+msgid "⏳ Du stehst auf der Warteliste."
+msgstr "⏳ You are on the waiting list."
+
+#: class-tb-events.php:290
+msgid "❌ Du hast abgesagt."
+msgstr "❌ You have declined."
+
+#: class-tb-events.php:290
+msgid "❌ Du bist abgemeldet."
+msgstr "❌ You have been unregistered."
+
+#: class-tb-events.php:290
+msgid "Bitte sag uns, ob du dabei bist."
+msgstr "Please let us know whether you are coming."
+
+#: class-tb-events.php:292
+msgid " Plätzen frei</span>"
+msgstr " spots left</span>"
+
+#: class-tb-events.php:294
+msgid "<div class=\"err\">Diese Veranstaltung ist abgeschlossen.</div>"
+msgstr "<div class=\"err\">This event is closed.</div>"
+
+#: class-tb-events.php:299
+msgid "Änderung speichern"
+msgstr "Save changes"
+
+#: class-tb-events.php:300
+msgid "✖ Ich komme nicht"
+msgstr "✖ I am not coming"
+
+#: class-tb-events.php:301
+msgid "<p style=\"font-size:14px;color:#50575e\">Abmelden ist hier nicht per Link möglich – bitte beim Vorstand melden.</p>"
+msgstr "<p style=\"font-size:14px;color:#50575e\">Unregistering via link is not possible here – please contact the board.</p>"
+
+#: class-tb-events.php:302
+msgid "<p style=\"font-size:13px;color:#646970\">Zusagen bis "
+msgstr "<p style=\"font-size:13px;color:#646970\">Acceptances until "
+
+#: class-tb-events.php:314 class-tb-shifts.php:116
+msgid "Zu viele Versuche. Bitte später noch einmal probieren."
+msgstr "Too many attempts. Please try again later."
+
+#: class-tb-events.php:315
+msgid "Diese Veranstaltung ist nicht mehr offen."
+msgstr "This event is no longer open."
+
+#: class-tb-events.php:316
+msgid "Bitte Name und gültige E-Mail-Adresse angeben."
+msgstr "Please enter a name and a valid email address."
+
+#: class-tb-events.php:319
+msgid "Diese Veranstaltung ist nur für Mitglieder. Bitte die E-Mail-Adresse verwenden, die beim Verein hinterlegt ist."
+msgstr "This event is for members only. Please use the email address on file with the club."
+
+#: class-tb-events.php:334
+msgid "Ausgebucht – du kannst dich auf die Warteliste setzen lassen."
+msgstr "Fully booked – you can join the waiting list."
+
+#: class-tb-events.php:334
+msgid " Plätzen frei"
+msgstr " spots left"
+
+#: class-tb-events.php:335
+msgid "<div class=\"err\">Die Anmeldung ist beendet.</div>"
+msgstr "<div class=\"err\">Registration has ended.</div>"
+
+#: class-tb-events.php:336
+msgid "<div class=\"err\">Die Anmeldefrist ist vorbei.</div>"
+msgstr "<div class=\"err\">The registration deadline has passed.</div>"
+
+#: class-tb-events.php:341
+msgid "<p style=\"font-size:12px;color:#646970\">Deine Angaben nutzen wir nur für diese Veranstaltung. Du bekommst eine Bestätigung mit einem Link zum Abmelden"
+msgstr "<p style=\"font-size:12px;color:#646970\">We only use your details for this event. You will receive a confirmation with a link to unregister"
+
+#: class-tb-events.php:341
+msgid " (Abmelden bitte über den Vorstand)"
+msgstr " (to unregister, please contact the board)"
+
+#: class-tb-events.php:365
+msgid "Bitte Titel und Datum angeben."
+msgstr "Please enter a title and a date."
+
+#: class-tb-events.php:386
+msgid "Bitte ein Mitglied wählen oder einen Namen eintragen."
+msgstr "Please choose a member or enter a name."
+
+#: class-tb-events.php:398
+msgid "Mail nicht gesendet (keine E-Mail-Adresse hinterlegt?)."
+msgstr "Email not sent (no email address on file?)."
+
+#: class-tb-events.php:405
+msgid "Bitte eine Bezeichnung angeben."
+msgstr "Please enter a description."
+
+#: class-tb-events.php:418 class-tb-events.php:430
+msgid "Veranstaltung nicht gefunden."
+msgstr "Event not found."
+
+#: class-tb-events.php:422
+msgid "Gebühr"
+msgstr "Fee"
+
+#: class-tb-events.php:422
+msgid "Gebühr-Status"
+msgstr "Fee status"
+
+#: class-tb-events.php:422
+msgid "Bringt mit"
+msgstr "Brings"
+
+#: class-tb-events.php:432
+msgid "</p><table><tr><th class=\"b\">✔</th><th>Name</th><th>Personen</th><th>Gebühr</th><th>Bringt mit</th><th>Anmerkung</th></tr>"
+msgstr "</p><table><tr><th class=\"b\">✔</th><th>Name</th><th>People</th><th>Fee</th><th>Brings</th><th>Note</th></tr>"
+
+#: class-tb-shifts.php:101
+msgid "Dieser Dienstplan wurde nicht gefunden oder ist nicht mehr verfügbar."
+msgstr "This duty roster was not found or is no longer available."
+
+#: class-tb-shifts.php:111
+msgid "Dein Eintrag wurde entfernt."
+msgstr "Your entry has been removed."
+
+#: class-tb-shifts.php:111
+msgid "Danke, du bist eingetragen! "
+msgstr "Thank you, you are signed up! "
+
+#: class-tb-shifts.php:111
+msgid "Eine Bestätigung mit Abmelde-Link ist unterwegs."
+msgstr "A confirmation with a cancellation link is on its way."
+
+#: class-tb-shifts.php:111
+msgid "Eine Bestätigung ist unterwegs."
+msgstr "A confirmation is on its way."
+
+#: class-tb-shifts.php:122
+msgid "Bitte wähle aus, was du absagen möchtest."
+msgstr "Please select what you want to cancel."
+
+#: class-tb-shifts.php:123
+msgid "Selbst abmelden ist bei diesem Plan nicht vorgesehen."
+msgstr "Self-cancellation is not provided for in this roster."
+
+#: class-tb-shifts.php:131
+msgid "Die Abmelde-Frist ist vorbei."
+msgstr "The cancellation deadline has passed."
+
+#: class-tb-shifts.php:131 class-tb-shifts.php:180
+msgid " Bitte melde dich bei den Organisatoren."
+msgstr " Please contact the organisers."
+
+#: class-tb-shifts.php:137
+msgid "Bitte noch einmal absenden."
+msgstr "Please submit again."
+
+#: class-tb-shifts.php:138
+msgid "Die Eintragung ist geschlossen."
+msgstr "Sign-up is closed."
+
+#: class-tb-shifts.php:140
+msgid "Bitte eine gültige E-Mail-Adresse angeben (für Bestätigung und Absage)."
+msgstr "Please enter a valid email address (for confirmation and cancellation)."
+
+#: class-tb-shifts.php:141
+msgid "Bitte mindestens einen Dienst auswählen."
+msgstr "Please select at least one duty."
+
+#: class-tb-shifts.php:154
+msgid "Leider ist inzwischen alles Gewählte belegt: "
+msgstr "Unfortunately everything you selected has been taken in the meantime: "
+
+#: class-tb-shifts.php:154
+msgid "Du bist für die gewählten Dienste bereits eingetragen."
+msgstr "You are already signed up for the selected duties."
+
+#: class-tb-shifts.php:165
+msgid "\nFalls etwas dazwischenkommt, kannst du dich hier wieder austragen"
+msgstr "\nIf something comes up, you can cancel here"
+
+#: class-tb-shifts.php:166
+msgid "\nDie Eintragung ist verbindlich. "
+msgstr "\nThe sign-up is binding. "
+
+#: class-tb-shifts.php:166
+msgid "Wenn etwas dazwischenkommt, melde dich bitte rechtzeitig bei uns und suche nach Möglichkeit selbst Ersatz."
+msgstr "If something comes up, please let us know in good time and find a replacement yourself if possible."
+
+#: class-tb-shifts.php:168
+msgid "Deine Eintragung: "
+msgstr "Your sign-up: "
+
+#: class-tb-shifts.php:180
+msgid "<p>Selbst abmelden ist bei diesem Plan nicht vorgesehen."
+msgstr "<p>Self-cancellation is not provided for in this roster."
+
+#: class-tb-shifts.php:185
+msgid "<p>Hier ist nichts (mehr) zum Absagen eingetragen.</p><p><a href=\""
+msgstr "<p>There is nothing (left) to cancel.</p><p><a href=\""
+
+#: class-tb-shifts.php:187
+msgid " (Frist vorbei – bitte bei den Organisatoren melden)"
+msgstr " (deadline passed – please contact the organisers)"
+
+#: class-tb-shifts.php:191
+msgid "<p style=\"color:#b45309\">Die Eintragung ist geschlossen.</p>"
+msgstr "<p style=\"color:#b45309\">Sign-up is closed.</p>"
+
+#: class-tb-shifts.php:209
+msgid "<p>Noch keine Dienste eingetragen.</p>"
+msgstr "<p>No duties entered yet.</p>"
+
+#: class-tb-shifts.php:212
+msgid "<h2 style=\"font-size:16px;margin:18px 0 6px\">Deine Angaben</h2>"
+msgstr "<h2 style=\"font-size:16px;margin:18px 0 6px\">Your details</h2>"
+
+#: class-tb-shifts.php:213
+msgid " placeholder=\"Vor- und Nachname\" required value=\""
+msgstr " placeholder=\"First and last name\" required value=\""
+
+#: class-tb-shifts.php:214
+msgid " placeholder=\"E-Mail (für Bestätigung und Abmelde-Link)\" required value=\""
+msgstr " placeholder=\"Email (for confirmation and cancellation link)\" required value=\""
+
+#: class-tb-shifts.php:215
+msgid " placeholder=\"Telefon (optional, nur für die Organisatoren)\" value=\""
+msgstr " placeholder=\"Phone (optional, for organisers only)\" value=\""
+
+#: class-tb-shifts.php:217
+msgid "<p style=\"font-size:13px;margin:6px 0\"><strong>Die Eintragung ist verbindlich.</strong> "
+msgstr "<p style=\"font-size:13px;margin:6px 0\"><strong>Sign-up is binding.</strong> "
+
+#: class-tb-shifts.php:217
+msgid "Abmelden ist bis "
+msgstr "Cancellation is possible until "
+
+#: class-tb-shifts.php:217
+msgid " Tage vor dem Dienst möglich."
+msgstr " days before the duty."
+
+#: class-tb-shifts.php:217
+msgid "Bei Verhinderung melde dich bitte bei den Organisatoren."
+msgstr "If you cannot make it, please contact the organisers."
+
+#: class-tb-shifts.php:218
+msgid "<p style=\"font-size:12px;color:#646970;margin:6px 0\">Deine Angaben nutzen wir nur zur Planung dieses Dienstes und für die Gutschrift von Arbeitsstunden. Sie werden nach Ablauf der Aufbewahrungsfrist gelöscht.</p>"
+msgstr "<p style=\"font-size:12px;color:#646970;margin:6px 0\">We only use your details to plan this duty and to credit work hours. They are deleted after the retention period.</p>"
+
+#: class-tb-shifts.php:250
+msgid "Bitte Bezeichnung und Datum angeben."
+msgstr "Please enter a title and a date."
+
+#: class-tb-shifts.php:259
+msgid "Für diesen Dienst wurden schon Arbeitsstunden gebucht – erst die Gutschrift zurücknehmen."
+msgstr "Work hours have already been booked for this duty – please reverse the credit first."
+
+#: class-tb-shifts.php:264
+msgid "Bitte Dienst und Person angeben."
+msgstr "Please enter a duty and a person."
+
+#: class-tb-shifts.php:288
+msgid "Eintragung nicht gefunden."
+msgstr "Sign-up not found."
+
+#: class-tb-shifts.php:289
+msgid "Diese Eintragung ist schon abgeschlossen."
+msgstr "This sign-up has already been completed."
+
+#: class-tb-shifts.php:290
+msgid " ist noch keinem Mitglied zugeordnet."
+msgstr " is not yet linked to a member."
+
+#: class-tb-shifts.php:292
+msgid "Für den Dienst „"
+msgstr "For the duty \""
+
+#: class-tb-shifts.php:292
+msgid "“ sind keine Stunden hinterlegt (Stunden oder Uhrzeiten eintragen)."
+msgstr "\" no hours are defined (enter hours or times)."
+
+#: class-tb-shifts.php:296
+msgid "Arbeitsstunden aus Dienstplan gebucht"
+msgstr "Work hours booked from duty roster"
+
+#: class-tb-shifts.php:306
+msgid "Plan nicht gefunden."
+msgstr "Roster not found."
+
+#: class-tb-shortcodes.php:58 calendar.php:75
+msgid "Heute"
+msgstr "Today"
+
+#: class-tb-shortcodes.php:59
+msgid "Monat"
+msgstr "Month"
+
+#: class-tb-shortcodes.php:60 class-tb-shortcodes.php:112 calendar.php:44
+msgid "Woche"
+msgstr "Week"
+
+#: class-tb-shortcodes.php:61 class-tb-shortcodes.php:113 calendar.php:48
+msgid "Tag"
+msgstr "Day"
+
+#: class-tb-shortcodes.php:62
+msgid "Liste"
+msgstr "List"
+
+#: class-tb-shortcodes.php:63
+msgid "Termine konnten nicht geladen werden."
+msgstr "Events could not be loaded."
+
+#: class-tb-shortcodes.php:64
+msgid "Mehr Infos"
+msgstr "More info"
+
+#: class-tb-shortcodes.php:65 class-tb-shortcodes.php:118
+#, php-format
+msgid "%1$s – %2$s Uhr"
+msgstr "%1$s – %2$s"
+
+#: class-tb-shortcodes.php:102 display.php:128 display.php:162
+msgid "Frei"
+msgstr "Available"
+
+#: class-tb-shortcodes.php:103 display.php:125
+msgid "Belegt"
+msgstr "Booked"
+
+#: class-tb-shortcodes.php:104
+msgid "Lädt…"
+msgstr "Loading…"
+
+#: class-tb-shortcodes.php:105 calendar.php:172
+msgid "Jetzt buchen"
+msgstr "Book now"
+
+#: class-tb-shortcodes.php:106
+msgid "Buchung bestätigen"
+msgstr "Confirm booking"
+
+#: class-tb-shortcodes.php:107 calendar.php:171
+msgid "Weiter zur Zahlung"
+msgstr "Continue to payment"
+
+#: class-tb-shortcodes.php:108 calendar.php:123 calendar.php:168
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: class-tb-shortcodes.php:110
+msgid "Bitte melde dich an, um Details zu sehen."
+msgstr "Please log in to see details."
+
+#: class-tb-shortcodes.php:114
+msgid "Platzwahl"
+msgstr "Select court"
+
+#: class-tb-shortcodes.php:115
+msgid "Keine Zeitslots für diesen Tag."
+msgstr "No time slots for this day."
+
+#: class-tb-shortcodes.php:116
+msgid "Belegt · Warteliste"
+msgstr "Booked · Waiting list"
+
+#: class-tb-shortcodes.php:117 calendar.php:52 email-admin_notify.php:12
+msgid "Platz"
+msgstr "Court"
+
+#: class-tb-shortcodes.php:119
+#, php-format
+msgid "%1$s–%2$s Uhr"
+msgstr "%1$s–%2$s"
+
+#: class-tb-shortcodes.php:120
+msgid "Erneut versuchen"
+msgstr "Try again"
+
+#: class-tb-shortcodes.php:121
+msgid "Auf die Warteliste"
+msgstr "Join the waiting list"
+
+#: class-tb-shortcodes.php:123 calendar.php:113 calendar.php:180
+msgid "Schließen"
+msgstr "Close"
+
+#: class-tb-shortcodes.php:124
+msgid "Auf die Warteliste setzen"
+msgstr "Join the waiting list"
+
+#: class-tb-shortcodes.php:125
+msgid "Bitte gib deinen Namen ein."
+msgstr "Please enter your name."
+
+#: class-tb-shortcodes.php:126
+msgid "Bitte gib eine gültige E-Mail-Adresse ein."
+msgstr "Please enter a valid email address."
+
+#: class-tb-shortcodes.php:127
+msgid "Verbindungsfehler. Bitte erneut versuchen."
+msgstr "Connection error. Please try again."
+
+#: class-tb-shortcodes.php:129
+msgid "Bitte warten…"
+msgstr "Please wait…"
+
+#: class-tb-shortcodes.php:130 email-confirmation.php:7
+msgid "Buchung bestätigt!"
+msgstr "Booking confirmed!"
+
+#: class-tb-shortcodes.php:131
+msgid "Wie möchtest du bezahlen?"
+msgstr "How would you like to pay?"
+
+#: class-tb-shortcodes.php:132
+msgid "Die Zahlung konnte nicht gestartet werden."
+msgstr "The payment could not be started."
+
+#: class-tb-shortcodes.php:133
+#, php-format
+msgid "%1$s %2$s–%3$s buchen"
+msgstr "Book %1$s %2$s–%3$s"
+
+#: class-tb-shortcodes.php:134
+#, php-format
+msgid "Dein Platz ist %d Minuten für dich vorgemerkt."
+msgstr "Your court is reserved for you for %d minutes."
+
+#: class-tb-shortcodes.php:178
+#, php-format
+msgid "Bitte <a href=\"%s\">melde dich an</a>, um einen Platz zu buchen."
+msgstr "Please <a href=\"%s\">log in</a> to book a court."
+
+#: class-tb-shortcodes.php:200
+msgid "Bitte melde dich an, um deine Buchungen zu sehen."
+msgstr "Please log in to see your bookings."
+
+#: class-tb-frontend.php:68
+msgid "← Zurück zur Übersicht"
+msgstr "← Back to overview"
+
+#: class-tb-ical.php:61
+msgid "Zugriff verweigert. Token fehlt oder ungültig."
+msgstr "Access denied. Token missing or invalid."
+
+#: class-tb-ical.php:85
+msgid " – Alle Plätze"
+msgstr " – All courts"
+
+#: class-tb-recurring.php:23
+msgid "Bitte mindestens einen Platz auswählen."
+msgstr "Please select at least one court."
+
+#: class-tb-recurring.php:81 class-tb-recurring.php:386
+msgid "Bitte mindestens einen Wochentag auswählen."
+msgstr "Please select at least one weekday."
+
+#: class-tb-recurring.php:85
+msgid "Platz nicht gefunden."
+msgstr "Court not found."
+
+#: class-tb-recurring.php:128 class-tb-recurring.php:369
+msgid "Serie nicht gefunden."
+msgstr "Series not found."
+
+#: class-tb-security.php:238
+msgid "Datei zu groß (max. 5 MB)."
+msgstr "File too large (max. 5 MB)."
+
+#: class-tb-security.php:254
+msgid "Nur .csv oder .txt Dateien erlaubt."
+msgstr "Only .csv or .txt files are allowed."
+
+#: class-tb-security.php:260
+msgid "Datei enthält unzulässigen Inhalt."
+msgstr "The file contains invalid content."
+
+#: class-tb-security.php:304
+msgid "Das Geburtsdatum liegt in der Zukunft."
+msgstr "The date of birth is in the future."
+
+#: class-tb-security.php:305
+msgid "Das Geburtsdatum ist vor 1900 – vermutlich ein Tippfehler im Jahr."
+msgstr "The date of birth is before 1900 – probably a typo in the year."
+
+#: class-tb-security.php:358
+msgid "Ungültiges Datum."
+msgstr "Invalid date."
+
+#: class-tb-security.php:359
+msgid "Ungültige Startzeit."
+msgstr "Invalid start time."
+
+#: class-tb-security.php:360
+msgid "Ungültige Endzeit."
+msgstr "Invalid end time."
+
+#: class-tb-security.php:361
+msgid "Name fehlt."
+msgstr "Name missing."
+
+#: class-tb-security.php:362
+msgid "Ungültige E-Mail."
+msgstr "Invalid email."
+
+#: class-tb-payments.php:80
+msgid "Diese Buchung kann nicht mehr bezahlt werden."
+msgstr "This booking can no longer be paid."
+
+#: class-tb-payments.php:81
+msgid "Für diese Buchung ist keine Zahlung nötig."
+msgstr "No payment is required for this booking."
+
+#: class-tb-payments.php:82
+msgid "Diese Zahlungsart ist nicht verfügbar."
+msgstr "This payment method is not available."
+
+#: class-tb-payments.php:85 class-tb-payments.php:140 class-tb-payments.php:147
+msgid ") Buchung #"
+msgstr ") booking #"
+
+#: class-tb-payments.php:99
+msgid "Buchung freigegeben"
+msgstr "Booking released"
+
+#: class-tb-payments.php:113
+msgid "Zahlung nicht innerhalb von "
+msgstr "Payment not received within "
+
+#: class-tb-payments.php:140
+msgid "[Club Manager] Zahlungsprüfung ("
+msgstr "[Club Manager] Payment check ("
+
+#: class-tb-payments.php:150
+msgid "Zahlung bitte prüfen"
+msgstr "Please check payment"
+
+#: class-tb-payments.php:150
+#, php-format
+msgid "Zur Buchung #%d (%s) ist bei %s eine Zahlung eingegangen, die nicht automatisch bestätigt werden konnte:\n%s\nReferenz: %s\nDie Buchung bleibt vorgemerkt. Bitte im Zahlungsdienst prüfen und die Buchung bei Bedarf von Hand bestätigen oder erstatten."
+msgstr "A payment has been received at %3$s for booking #%1$d (%2$s) that could not be confirmed automatically:\n%4$s\nReference: %5$s\nThe booking remains reserved. Please check in the payment service and confirm or refund the booking manually if necessary."
+
+#: class-tb-payments.php:166
+msgid "Zahlung für bereits vergebenen Platz"
+msgstr "Payment for a court that has already been given away"
+
+#: class-tb-payments.php:166
+#, php-format
+msgid "Für die Buchung #%d (%s) ist eine Zahlung per %s eingegangen (%s), der Platz wurde inzwischen aber anderweitig vergeben.\nBitte den Betrag erstatten oder mit dem Mitglied klären.\nReferenz: %s"
+msgstr "A payment via %3$s (%4$s) has been received for booking #%1$d (%2$s), but the court has been given to someone else in the meantime.\nPlease refund the amount or clarify with the member.\nReference: %5$s"
+
+#: class-tb-payments.php:167
+msgid "Zahlung für vergebenen Platz"
+msgstr "Payment for a court that has been given away"
+
+#: class-tb-payments.php:246
+msgid "Die Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart."
+msgstr "The payment could not be started. Please try again later or choose another payment method."
+
+#: class-tb-payments.php:257
+msgid "Zugangsdaten fehlen – bitte zuerst eintragen und speichern."
+msgstr "Credentials missing – please enter and save them first."
+
+#: class-tb-payments.php:267
+msgid "Deine Buchung ist bestätigt. Die Bestätigung kommt per E-Mail."
+msgstr "Your booking is confirmed. The confirmation will arrive by email."
+
+#: class-tb-payments.php:268 class-tb-payments.php:272
+msgid "Zahlung wird geprüft"
+msgstr "Payment is being checked"
+
+#: class-tb-payments.php:268
+msgid "Deine Zahlung ist noch nicht endgültig bestätigt. Sobald sie eingegangen ist, bekommst du eine E-Mail. Der Platz ist bis dahin vorgemerkt."
+msgstr "Your payment is not yet finally confirmed. You will receive an email as soon as it has arrived. The court is reserved until then."
+
+#: class-tb-payments.php:269
+msgid "Zahlung nicht abgeschlossen"
+msgstr "Payment not completed"
+
+#: class-tb-payments.php:269
+msgid "Deine Buchung wurde nicht bestätigt. Bitte versuche es noch einmal."
+msgstr "Your booking was not confirmed. Please try again."
+
+#: class-tb-payments.php:270
+msgid "Der Platz wurde wieder freigegeben. Du kannst jederzeit neu buchen."
+msgstr "The court has been released again. You can book again at any time."
+
+#: class-tb-payments.php:271
+msgid "Platz inzwischen vergeben"
+msgstr "Court no longer available"
+
+#: class-tb-payments.php:271
+msgid "Deine Zahlung ist eingegangen, der Platz wurde aber in der Zwischenzeit anderweitig vergeben. Der Verein meldet sich bei dir."
+msgstr "Your payment has arrived, but the court was given to someone else in the meantime. The club will get in touch with you."
+
+#: class-tb-payments.php:272
+msgid "Deine Zahlung konnte nicht automatisch bestätigt werden. Der Verein prüft das und meldet sich bei dir."
+msgstr "Your payment could not be confirmed automatically. The club will check it and get in touch with you."
+
+#: class-tb-payments.php:273
+msgid "Link ungültig"
+msgstr "Invalid link"
+
+#: class-tb-payments.php:273
+msgid "Dieser Link ist ungültig oder abgelaufen."
+msgstr "This link is invalid or has expired."
+
+#: class-tb-stripe.php:28
+msgid "unbekannter Fehler"
+msgstr "unknown error"
+
+#: class-tb-stripe.php:58 class-tb-paypal.php:73
+msgid "Buchung fehlt"
+msgstr "booking missing"
+
+#: class-tb-stripe.php:69
+msgid "Sitzung gehört nicht zur Buchung"
+msgstr "session does not belong to the booking"
+
+#: class-tb-stripe.php:73 class-tb-paypal.php:110 class-tb-mollie.php:73
+msgid "Betrag/Währung weichen ab ("
+msgstr "amount/currency differ ("
+
+#: class-tb-stripe.php:88
+msgid "✓ Verbunden mit „"
+msgstr "✓ Connected to \""
+
+#: class-tb-stripe.php:88 class-tb-mollie.php:86
+msgid "TESTMODUS (es werden keine echten Zahlungen eingezogen)"
+msgstr "TEST MODE (no real payments are collected)"
+
+#: class-tb-stripe.php:108 class-tb-paypal.php:137
+msgid "Signatur ungültig"
+msgstr "invalid signature"
+
+#: class-tb-stripe.php:112 class-tb-paypal.php:139 class-tb-mollie.php:93
+msgid "ungültig"
+msgstr "invalid"
+
+#: class-tb-stripe.php:120
+msgid "Stripe: Zahlung nicht abgeschlossen"
+msgstr "Stripe: payment not completed"
+
+#: class-tb-paypal.php:25
+msgid "Client-ID/Secret prüfen (Sandbox oder Live?)"
+msgstr "Check client ID/secret (sandbox or live?)"
+
+#: class-tb-paypal.php:67
+msgid "PayPal: keine Weiterleitungsadresse erhalten."
+msgstr "PayPal: no redirect URL received."
+
+#: class-tb-paypal.php:97
+msgid "Bestellung gehört nicht zur Buchung"
+msgstr "order does not belong to the booking"
+
+#: class-tb-paypal.php:117
+msgid "SANDBOX (es werden keine echten Zahlungen eingezogen)"
+msgstr "SANDBOX (no real payments are collected)"
+
+#: class-tb-paypal.php:147
+msgid "PayPal: Zahlung nicht abgeschlossen"
+msgstr "PayPal: payment not completed"
+
+#: class-tb-mollie.php:69
+msgid "Zahlung gehört nicht zur Buchung"
+msgstr "payment does not belong to the booking"
+
+#: class-tb-mollie.php:86
+msgid "keine – bitte im Mollie-Dashboard Zahlarten aktivieren"
+msgstr "none – please enable payment methods in the Mollie dashboard"
+
+#: class-tb-mollie.php:97
+msgid "Mollie: Zahlung nicht abgeschlossen"
+msgstr "Mollie: payment not completed"
+
+#: class-tb-captcha.php:81
+msgid "Bitte das Captcha ausfüllen."
+msgstr "Please complete the captcha."
+
+#: class-tb-captcha.php:105
+msgid "Captcha-Verifikation fehlgeschlagen. Bitte erneut versuchen."
+msgstr "Captcha verification failed. Please try again."
+
+#: class-tb-reminders.php:53
+msgid "Mindestens eine gültige Empfänger-E-Mail-Adresse ist erforderlich."
+msgstr "At least one valid recipient email address is required."
+
+#: class-tb-reminders.php:117
+msgid "Liebe/r {vorname},\n\nzu deinem Geburtstag wünschen wir dir im Namen des gesamten Vereins alles Gute, Gesundheit und viele schöne Stunden – gern auch auf unserer Anlage.\n\nHerzliche Grüße\n{verein}"
+msgstr "Dear {vorname},\n\non your birthday we wish you all the best, good health and many enjoyable hours – also at our facilities.\n\nKind regards\n{verein}"
+
+#: class-tb-reminders.php:305
+#, php-format
+msgid "🎉 Mitgliedschafts-Jubiläen in %d Tagen – %s"
+msgstr "🎉 Membership anniversaries in %d days – %s"
+
+#: class-tb-reminders.php:316 class-tb-reminders.php:337
+msgid "<p style=\"color:#888;font-size:12px\">Diese Erinnerung wurde automatisch vom Club Manager gesendet.</p>"
+msgstr "<p style=\"color:#888;font-size:12px\">This reminder was sent automatically by Club Manager.</p>"
+
+#: class-tb-work-reminder.php:13
+msgid "<p>Hallo {vorname},</p>\n<p>laut unseren Unterlagen hast du für {jahr} bisher {geleistet} von {pflicht} Arbeitsstunden geleistet – es fehlen noch <strong>{fehlend} Stunden</strong>.</p>\n"
+msgstr "<p>Hello {vorname},</p>\n<p>according to our records you have completed {geleistet} of {pflicht} work hours for {jahr} so far – <strong>{fehlend} hours</strong> are still missing.</p>\n"
+
+#: class-tb-work-reminder.php:14
+msgid "<p>Werden die Stunden bis zum {frist} nicht geleistet, wird laut Beitragsordnung eine Ausgleichszahlung von <strong>{betrag}</strong> fällig, die wir per Lastschrift einziehen.</p>\n"
+msgstr "<p>If the hours are not completed by {frist}, a compensation payment of <strong>{betrag}</strong> becomes due under the fee regulations, which we will collect by direct debit.</p>\n"
+
+#: class-tb-work-reminder.php:15
+msgid "<p>Termine für Arbeitseinsätze erfährst du vom Vorstand. Falls du bereits Stunden geleistet hast, die hier fehlen, gib uns bitte kurz Bescheid.</p>\n<p>Sportliche Grüße<br>Dein Vorstand</p>"
+msgstr "<p>You will hear about work-session dates from the board. If you have already completed hours that are missing here, please let us know.</p>\n<p>Sporting regards<br>Your board</p>"
+
+#: class-tb-work-reminder.php:39
+msgid "Für den Versand muss das Modul „E-Mail an Mitglieder“ eingeschaltet sein."
+msgstr "The \"Email to members\" module must be enabled for sending."
+
+#: class-tb-work-reminder.php:47
+msgid "Keine ausgewählten Mitglieder mit fehlenden Stunden und gültiger E-Mail-Adresse."
+msgstr "No selected members with missing hours and a valid email address."
+
+#: class-tb-work-reminder.php:64
+msgid "Es gibt keine Mitglieder mit fehlenden Stunden."
+msgstr "There are no members with missing hours."
+
+#: class-tb-work-reminder.php:68
+msgid "Die Testmail konnte nicht gesendet werden."
+msgstr "The test email could not be sent."
+
+#: class-tb-email.php:22
+#, php-format
+msgid "[%s] Buchungsbestätigung – %s am %s"
+msgstr "[%s] Booking confirmation – %s on %s"
+
+#: class-tb-email.php:40
+#, php-format
+msgid "[%s] Buchung storniert – %s am %s"
+msgstr "[%s] Booking cancelled – %s on %s"
+
+#: class-tb-email.php:54
+#, php-format
+msgid "Neue Buchung: %s am %s %s–%s"
+msgstr "New booking: %s on %s %s–%s"
+
+#: calendar-public.php:25
+msgid "Alle Plätze"
+msgstr "All courts"
+
+#: calendar-public.php:47
+msgid "Training"
+msgstr "Training"
+
+#: calendar-public.php:51
+msgid "Veranstaltung"
+msgstr "Event"
+
+#: calendar.php:16 calendar.php:19
+msgid "Zurück"
+msgstr "Back"
+
+#: calendar.php:33 calendar.php:36
+msgid "Weiter"
+msgstr "Next"
+
+#: calendar.php:41
+msgid "Ansicht wählen"
+msgstr "Choose view"
+
+#: calendar.php:42
+msgid "Wochenübersicht"
+msgstr "Week overview"
+
+#: calendar.php:46
+msgid "Tagesansicht"
+msgstr "Day view"
+
+#: calendar.php:50
+msgid "Platz wählen"
+msgstr "Select court"
+
+#: calendar.php:119
+msgid "Anmeldung erforderlich"
+msgstr "Login required"
+
+#: calendar.php:120
+msgid "Bitte melde dich an, um die Buchungsdetails zu sehen und zu buchen."
+msgstr "Please log in to see booking details and to book."
+
+#: calendar.php:131
+msgid "Platz buchen"
+msgstr "Book a court"
+
+#: calendar.php:150
+msgid "Anmerkungen"
+msgstr "Notes"
+
+#: calendar.php:151
+msgid "Optional…"
+msgstr "Optional…"
+
+#: calendar.php:156
+msgid "Als private Feier kennzeichnen"
+msgstr "Mark as private event"
+
+#: calendar.php:159
+msgid "Im öffentlichen Kalender erscheint dann nur \"Private Feier\" statt deines Namens – für andere ist trotzdem sichtbar, dass das Clubhaus belegt ist."
+msgstr "In the public calendar only \"Private event\" will appear instead of your name – others can still see that the clubhouse is occupied."
+
+#: calendar.php:160
+msgid "Im öffentlichen Kalender erscheint dann nur \"Private Feier\" statt deines Namens – für andere ist trotzdem sichtbar, dass der Platz belegt ist."
+msgstr "In the public calendar only \"Private event\" will appear instead of your name – others can still see that the court is occupied."
+
+#: display.php:126
+msgid "Frei ab"
+msgstr "Free from"
+
+#: display.php:175
+msgid "Platzbelegungsplan"
+msgstr "Court occupancy plan"
+
+#: email-admin_notify.php:3
+msgid "Neue Buchung"
+msgstr "New booking"
+
+#: email-admin_notify.php:7
+msgid "Neue Buchung eingegangen"
+msgstr "New booking received"
+
+#: email-admin_notify.php:11 email-confirmation.php:19
+msgid "Buchungs-Nr."
+msgstr "Booking no."
+
+#: email-admin_notify.php:13 email-cancellation.php:14
+msgctxt "Datumsformat"
+msgid "d.m.Y"
+msgstr "d/m/Y"
+
+#: email-admin_notify.php:14 my-bookings.php:14
+msgid "Zeit"
+msgstr "Time"
+
+#: email-admin_notify.php:18 email-confirmation.php:18
+msgid "Betrag"
+msgstr "Amount"
+
+#: email-admin_notify.php:21
+msgid "Alle Buchungen ansehen"
+msgstr "View all bookings"
+
+#: email-cancellation.php:3 email-cancellation.php:7
+msgid "Buchung storniert"
+msgstr "Booking cancelled"
+
+#: email-cancellation.php:10 email-confirmation.php:10
+msgid "Hallo"
+msgstr "Hello"
+
+#: email-cancellation.php:11
+msgid "deine folgende Buchung wurde storniert:"
+msgstr "the following booking has been cancelled:"
+
+#: email-cancellation.php:15 email-confirmation.php:17
+msgctxt "Uhrzeit-Suffix"
+msgid "Uhr"
+msgstr " "
+
+#: email-cancellation.php:17
+msgid "Bei Fragen wende dich an uns."
+msgstr "If you have any questions, please contact us."
+
+#: email-confirmation.php:3
+msgid "Buchungsbestätigung"
+msgstr "Booking confirmation"
+
+#: email-confirmation.php:11
+msgid "deine Buchung wurde erfolgreich bestätigt und bezahlt."
+msgstr "your booking has been successfully confirmed and paid."
+
+#: email-confirmation.php:16
+msgctxt "E-Mail-Datumsformat"
+msgid "l, d. F Y"
+msgstr "l, j F Y"
+
+#: email-confirmation.php:17
+msgid "Uhrzeit"
+msgstr "Time"
+
+#: email-confirmation.php:23
+msgid "Möchtest du die Buchung stornieren?"
+msgstr "Would you like to cancel the booking?"
+
+#: email-confirmation.php:24
+msgid "Buchung stornieren"
+msgstr "Cancel booking"
+
+#: email-confirmation.php:26
+msgid "Wir freuen uns auf deinen Besuch!"
+msgstr "We look forward to your visit!"
+
+#: my-bookings.php:3
+msgid "Meine Buchungen"
+msgstr "My bookings"
+
+#: my-bookings.php:6
+msgid "Du hast noch keine Buchungen."
+msgstr "You don't have any bookings yet."
+
+#: my-bookings.php:15
+msgid "Preis"
+msgstr "Price"
+
+#: my-bookings.php:38
+msgid "Stornieren"
+msgstr "Cancel"
+

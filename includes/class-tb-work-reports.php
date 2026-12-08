@@ -131,23 +131,23 @@ class TB_Work_Reports {
         global $wpdb;
         $date = sanitize_text_field( (string) ( $in['date'] ?? '' ) ); $today = current_time( 'Y-m-d' );
         $text = trim( sanitize_text_field( (string) ( $in['description'] ?? '' ) ) );
-        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! strtotime( $date ) ) return new WP_Error( 'date', 'Bitte ein gültiges Datum angeben.' );
-        if ( $date > $today ) return new WP_Error( 'future', 'Arbeitsstunden können nicht für die Zukunft gemeldet werden.' );
-        if ( $date < ( (int) substr( $today, 0, 4 ) - 1 ) . '-01-01' ) return new WP_Error( 'old', 'Das Datum liegt zu weit zurück.' );
-        if ( mb_strlen( $text ) < 3 ) return new WP_Error( 'text', 'Bitte kurz beschreiben, was gemacht wurde.' );
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! strtotime( $date ) ) return new WP_Error( 'date', __( 'Bitte ein gültiges Datum angeben.', 'club-manager' ) );
+        if ( $date > $today ) return new WP_Error( 'future', __( 'Arbeitsstunden können nicht für die Zukunft gemeldet werden.', 'club-manager' ) );
+        if ( $date < ( (int) substr( $today, 0, 4 ) - 1 ) . '-01-01' ) return new WP_Error( 'old', __( 'Das Datum liegt zu weit zurück.', 'club-manager' ) );
+        if ( mb_strlen( $text ) < 3 ) return new WP_Error( 'text', __( 'Bitte kurz beschreiben, was gemacht wurde.', 'club-manager' ) );
         $persons = [];
         foreach ( (array) ( $in['persons'] ?? [] ) as $p ) {
             if ( ! is_array( $p ) ) continue;
             $f = trim( sanitize_text_field( (string) ( $p['first'] ?? '' ) ) ); $l = trim( sanitize_text_field( (string) ( $p['last'] ?? '' ) ) );
             if ( $f === '' && $l === '' ) continue;
-            if ( mb_strlen( $f ) < 2 || mb_strlen( $l ) < 2 ) return new WP_Error( 'name', 'Bitte Vor- und Nachnamen vollständig angeben.' );
+            if ( mb_strlen( $f ) < 2 || mb_strlen( $l ) < 2 ) return new WP_Error( 'name', __( 'Bitte Vor- und Nachnamen vollständig angeben.', 'club-manager' ) );
             $hrs = round( (float) str_replace( ',', '.', (string) ( $p['hours'] ?? 0 ) ), 2 );
-            if ( $hrs <= 0 || $hrs > self::max_hours() ) return new WP_Error( 'hours', sprintf( 'Bitte zwischen 0,25 und %s Stunden je Person angeben.', rtrim( rtrim( number_format( self::max_hours(), 2, ',', '' ), '0' ), ',' ) ) );
+            if ( $hrs <= 0 || $hrs > self::max_hours() ) return new WP_Error( 'hours', sprintf( __( 'Bitte zwischen 0,25 und %s Stunden je Person angeben.', 'club-manager' ), rtrim( rtrim( number_format( self::max_hours(), 2, ',', '' ), '0' ), ',' ) ) );
             $persons[] = [ mb_substr( $f, 0, 60 ), mb_substr( $l, 0, 60 ), $hrs ];
         }
-        if ( ! $persons ) return new WP_Error( 'none', 'Bitte mindestens eine Person angeben.' );
-        if ( count( $persons ) > self::MAX_PERSONS ) return new WP_Error( 'many', 'Bitte höchstens ' . self::MAX_PERSONS . ' Personen auf einmal melden.' );
-        if ( self::pending_count() + count( $persons ) > self::MAX_PENDING ) return new WP_Error( 'full', 'Es liegen derzeit sehr viele offene Meldungen vor. Bitte später noch einmal versuchen.' );
+        if ( ! $persons ) return new WP_Error( 'none', __( 'Bitte mindestens eine Person angeben.', 'club-manager' ) );
+        if ( count( $persons ) > self::MAX_PERSONS ) return new WP_Error( 'many', __( 'Bitte höchstens ', 'club-manager' ) . self::MAX_PERSONS . __( ' Personen auf einmal melden.', 'club-manager' ) );
+        if ( self::pending_count() + count( $persons ) > self::MAX_PENDING ) return new WP_Error( 'full', __( 'Es liegen derzeit sehr viele offene Meldungen vor. Bitte später noch einmal versuchen.', 'club-manager' ) );
         $t = $wpdb->prefix . 'tb_work_reports'; $n = 0; $batch = wp_generate_password( 10, false );
         foreach ( $persons as [ $f, $l, $hrs ] ) {
             // gleiche Meldung (Name, Datum, Stunden) liegt schon offen vor → nicht doppelt anlegen
@@ -163,19 +163,19 @@ class TB_Work_Reports {
         $to = self::notify_emails();
         if ( ! $to ) return;
         wp_mail( $to, sprintf( 'Neue Arbeitsstunden-Meldung (%d Person%s) – %s', $n, $n === 1 ? '' : 'en', get_bloginfo( 'name' ) ),
-            sprintf( "Über die Webseite wurden Arbeitsstunden gemeldet (%d Person%s, %s: %s).\n\nPrüfen und bestätigen: %s\n", $n, $n === 1 ? '' : 'en', date_i18n( 'd.m.Y', strtotime( $date ) ), $text, admin_url( 'admin.php?page=tennis-fees&tab=work#tb-wh-reports' ) ) );
+            sprintf( __( "Über die Webseite wurden Arbeitsstunden gemeldet (%d Person%s, %s: %s).\n\nPrüfen und bestätigen: %s\n", 'club-manager' ), $n, $n === 1 ? '' : 'en', date_i18n( 'd.m.Y', strtotime( $date ) ), $text, admin_url( 'admin.php?page=tennis-fees&tab=work#tb-wh-reports' ) ) );
     }
 
     public static function handle_public() {
         $back = wp_unslash( $_POST['back'] ?? '' );
-        if ( ! self::active() ) wp_die( 'Nicht verfügbar.', '', [ 'response' => 404 ] );
-        if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 3 ) self::back( $back, true, 'Danke für deine Meldung!' );   // Honeypot / zu schnell: still verwerfen
-        if ( TB_Security::is_rate_limited( 'wh_public', 10, HOUR_IN_SECONDS ) ) self::back( $back, new WP_Error( 'rate', 'Es wurden in kurzer Zeit sehr viele Meldungen abgeschickt. Bitte später erneut versuchen.' ), '' );
+        if ( ! self::active() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ), '', [ 'response' => 404 ] );
+        if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 3 ) self::back( $back, true, __( 'Danke für deine Meldung!', 'club-manager' ) );   // Honeypot / zu schnell: still verwerfen
+        if ( TB_Security::is_rate_limited( 'wh_public', 10, HOUR_IN_SECONDS ) ) self::back( $back, new WP_Error( 'rate', __( 'Es wurden in kurzer Zeit sehr viele Meldungen abgeschickt. Bitte später erneut versuchen.', 'club-manager' ) ), '' );
         $cap = TB_Captcha::verify( $_POST[ TB_Captcha::response_field_name() ] ?? '' );
         if ( is_wp_error( $cap ) ) self::back( $back, $cap, '' );
         TB_Security::increment_rate_limit( 'wh_public', HOUR_IN_SECONDS );
         $r = self::create( wp_unslash( $_POST ) );
-        self::back( $back, $r, is_int( $r ) ? sprintf( 'Danke! %s eingegangen. Der Vorstand prüft sie und schreibt die Stunden gut.', $r === 1 ? 'Deine Meldung ist' : $r . ' Meldungen sind' ) : '' );
+        self::back( $back, $r, is_int( $r ) ? sprintf( __( 'Danke! %s eingegangen. Der Vorstand prüft sie und schreibt die Stunden gut.', 'club-manager' ), $r === 1 ? __( 'Deine Meldung ist', 'club-manager' ) : $r . ' Meldungen sind' ) : '' );
     }
 
     // ── Backend: offene Meldungen bearbeiten ──────────────────────────
@@ -213,7 +213,7 @@ class TB_Work_Reports {
             $done = $wpdb->query( $wpdb->prepare( "UPDATE {$t} SET status = 'approved', member_id = %d, decided_by = %d, decided_at = %s WHERE id = %d AND status = 'pending'", $mid, $uid, current_time( 'mysql' ), $id ) );
             if ( ! $done ) { $skip++; continue; }
             $wpdb->insert( $wpdb->prefix . 'tb_work_hours', [ 'member_id' => $mid, 'date' => $r->work_date, 'hours' => (float) $r->hours, 'description' => $r->description, 'reference' => 'Webmeldung #' . $id, 'confirmed_by' => $uid, 'confirmed_at' => current_time( 'mysql' ) ] );
-            if ( class_exists( 'TB_Audit' ) ) TB_Audit::log( 'update', 'member', $mid, trim( $m->last_name . ', ' . $m->first_name ), [ 'Arbeitsstunden' => '+' . $r->hours . ' h am ' . $r->work_date . ' (Webmeldung von „' . trim( $r->first_name . ' ' . $r->last_name ) . '“ bestätigt)' ] );
+            if ( class_exists( 'TB_Audit' ) ) TB_Audit::log( 'update', 'member', $mid, trim( $m->last_name . ', ' . $m->first_name ), [ 'Arbeitsstunden' => '+' . $r->hours . ' h am ' . $r->work_date . __( ' (Webmeldung von „', 'club-manager' ) . trim( $r->first_name . ' ' . $r->last_name ) . __( '“ bestätigt)', 'club-manager' ) ] );
             $ok++;
         }
         wp_safe_redirect( add_query_arg( [ 'page' => 'tennis-fees', 'tab' => 'work', 'year' => absint( $_POST['year'] ?? current_time( 'Y' ) ), 'wh_ok' => $ok, 'wh_skip' => $skip, 'wh_op' => $op ], admin_url( 'admin.php' ) ) . '#tb-wh-reports' ); exit;

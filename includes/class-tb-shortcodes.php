@@ -52,6 +52,18 @@ class TB_Shortcodes {
             'ajax_url'  => admin_url('admin-ajax.php'),
             'nonce'     => wp_create_nonce('tb_nonce'),
             'instances' => self::$calendar_configs,
+            'locale'    => str_replace( '_', '-', get_locale() ),
+            'fc_locale' => ( strpos( get_locale(), 'de' ) === 0 ) ? 'de' : 'en',
+            'i18n'      => [
+                'today'      => __( 'Heute', 'club-manager' ),
+                'month'      => __( 'Monat', 'club-manager' ),
+                'week'       => __( 'Woche', 'club-manager' ),
+                'day'        => __( 'Tag', 'club-manager' ),
+                'list'       => __( 'Liste', 'club-manager' ),
+                'load_error' => __( 'Termine konnten nicht geladen werden.', 'club-manager' ),
+                'more_info'  => __( 'Mehr Infos', 'club-manager' ),
+                'time_range' => __( '%1$s – %2$s Uhr', 'club-manager' ),
+            ],
         ] );
     }
 
@@ -83,6 +95,7 @@ class TB_Shortcodes {
             'login_url'      => wp_login_url( get_permalink() ),
             'allow_switch'   => (bool) TB_Database::get_setting('allow_view_switch', 1),
             'default_view'   => TB_Database::get_setting('default_view', 'day'),
+            'locale'         => str_replace( '_', '-', get_locale() ),
             'captcha_field'  => TB_Captcha::response_field_name(),
             'captcha_global' => TB_Captcha::js_global(),
             'i18n'           => [
@@ -99,6 +112,26 @@ class TB_Shortcodes {
                 'view_week'      => __('Woche', 'club-manager'),
                 'view_day'       => __('Tag', 'club-manager'),
                 'view_mobile'    => __('Platzwahl', 'club-manager'),
+                'no_slots' => __( 'Keine Zeitslots für diesen Tag.', 'club-manager' ),
+                'booked_wl' => __( 'Belegt · Warteliste', 'club-manager' ),
+                'court' => __( 'Platz', 'club-manager' ),
+                'time_range' => __( '%1$s – %2$s Uhr', 'club-manager' ),
+                'time_range_short' => __( '%1$s–%2$s Uhr', 'club-manager' ),
+                'retry' => __( 'Erneut versuchen', 'club-manager' ),
+                'wl_title' => __( 'Auf die Warteliste', 'club-manager' ),
+                'wl_name' => __( 'Name', 'club-manager' ),
+                'wl_close' => __( 'Schließen', 'club-manager' ),
+                'wl_hint' => __( 'Auf die Warteliste setzen', 'club-manager' ),
+                'wl_need_name' => __( 'Bitte gib deinen Namen ein.', 'club-manager' ),
+                'wl_need_email' => __( 'Bitte gib eine gültige E-Mail-Adresse ein.', 'club-manager' ),
+                'conn_error' => __( 'Verbindungsfehler. Bitte erneut versuchen.', 'club-manager' ),
+                'conn_error2' => __( 'Verbindungsfehler. Bitte versuche es erneut.', 'club-manager' ),
+                'please_wait' => __( 'Bitte warten…', 'club-manager' ),
+                'booking_confirmed' => __( 'Buchung bestätigt!', 'club-manager' ),
+                'pay_how' => __( 'Wie möchtest du bezahlen?', 'club-manager' ),
+                'pay_failed' => __( 'Die Zahlung konnte nicht gestartet werden.', 'club-manager' ),
+                'book_aria' => __( '%1$s %2$s–%3$s buchen', 'club-manager' ),
+                'held_for_you' => __( 'Dein Platz ist %d Minuten für dich vorgemerkt.', 'club-manager' ),
             ],
         ] );
     }

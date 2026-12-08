@@ -64,7 +64,8 @@ class TB_Frontend {
     }
 
     /** „Zurück“-Link zur Website-Seite (nur im Website-Design, sonst leer). */
-    public static function back_link( $label = '← Zurück zur Übersicht' ) {
+    public static function back_link( $label = '' ) {
+        if ( $label === '' ) $label = __( '← Zurück zur Übersicht', 'club-manager' );
         if ( ! self::on() || ! self::usable() ) return '';
         return '<p style="margin:0 0 10px"><a href="' . esc_url( self::page_url() ) . '" style="text-decoration:none">' . esc_html( $label ) . '</a></p>';
     }

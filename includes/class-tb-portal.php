@@ -110,18 +110,18 @@ class TB_Portal {
 
     /** Antrag auf Änderung der Stammdaten (und optional der Bankverbindung). */
     public static function create_data_request( $member, array $in ) {
-        if ( ! self::selfdata_enabled() ) return new WP_Error( 'off', 'Diese Funktion ist nicht verfügbar.' );
-        if ( self::pending_exists( $member->id, 'data' ) ) return new WP_Error( 'pending', 'Du hast bereits einen offenen Änderungswunsch. Bitte warte auf die Bearbeitung oder ziehe ihn zurück.' );
+        if ( ! self::selfdata_enabled() ) return new WP_Error( 'off', __( 'Diese Funktion ist nicht verfügbar.', 'club-manager' ) );
+        if ( self::pending_exists( $member->id, 'data' ) ) return new WP_Error( 'pending', __( 'Du hast bereits einen offenen Änderungswunsch. Bitte warte auf die Bearbeitung oder ziehe ihn zurück.', 'club-manager' ) );
 
         $fields = [];
         foreach ( self::DATA_FIELDS as $k => $label ) {
             if ( ! array_key_exists( $k, $in ) ) continue;
             $new = trim( wp_unslash( (string) $in[ $k ] ) );
             $new = in_array( $k, [ 'email', 'email2' ], true ) ? sanitize_email( $new ) : sanitize_text_field( $new );
-            if ( strlen( $new ) > 190 ) return new WP_Error( 'len', $label . ' ist zu lang.' );
-            if ( in_array( $k, [ 'email', 'email2' ], true ) && $new !== '' && ! is_email( $new ) ) return new WP_Error( 'email', $label . ': bitte eine gültige E-Mail-Adresse angeben.' );
-            if ( $k === 'email' && $new === '' ) return new WP_Error( 'email', 'Die E-Mail-Adresse darf nicht leer sein.' );
-            if ( $k === 'zip' && $new !== '' && ! preg_match( '/^[0-9A-Za-z \-]{3,10}$/', $new ) ) return new WP_Error( 'zip', 'Bitte eine gültige PLZ angeben.' );
+            if ( strlen( $new ) > 190 ) return new WP_Error( 'len', $label . __( ' ist zu lang.', 'club-manager' ) );
+            if ( in_array( $k, [ 'email', 'email2' ], true ) && $new !== '' && ! is_email( $new ) ) return new WP_Error( 'email', $label . __( ': bitte eine gültige E-Mail-Adresse angeben.', 'club-manager' ) );
+            if ( $k === 'email' && $new === '' ) return new WP_Error( 'email', __( 'Die E-Mail-Adresse darf nicht leer sein.', 'club-manager' ) );
+            if ( $k === 'zip' && $new !== '' && ! preg_match( '/^[0-9A-Za-z \-]{3,10}$/', $new ) ) return new WP_Error( 'zip', __( 'Bitte eine gültige PLZ angeben.', 'club-manager' ) );
             $old = (string) ( $member->$k ?? '' );
             if ( $new !== $old ) $fields[ $k ] = [ $old, $new ];
         }
@@ -133,15 +133,15 @@ class TB_Portal {
             $holder = trim( sanitize_text_field( wp_unslash( $in['account_holder'] ?? '' ) ) );
             $same   = $iban === self::normalize_iban( $member->iban ?? '' ) && $bic === strtoupper( (string) ( $member->bic ?? '' ) ) && $holder === (string) ( $member->account_holder ?? '' );
             if ( ! $same ) {
-                if ( ! self::valid_iban( $iban ) )  return new WP_Error( 'iban', 'Die IBAN ist ungültig. Bitte prüfe die Eingabe.' );
-                if ( $bic !== '' && ! preg_match( '/^[A-Z0-9]{8}([A-Z0-9]{3})?$/', $bic ) ) return new WP_Error( 'bic', 'Die BIC ist ungültig (8 oder 11 Zeichen) – sie kann auch leer bleiben.' );
-                if ( $holder === '' ) return new WP_Error( 'holder', 'Bitte den Kontoinhaber angeben.' );
-                if ( empty( $in['bank_consent'] ) ) return new WP_Error( 'consent', 'Bitte bestätige die Einzugsermächtigung für die neue Bankverbindung.' );
+                if ( ! self::valid_iban( $iban ) )  return new WP_Error( 'iban', __( 'Die IBAN ist ungültig. Bitte prüfe die Eingabe.', 'club-manager' ) );
+                if ( $bic !== '' && ! preg_match( '/^[A-Z0-9]{8}([A-Z0-9]{3})?$/', $bic ) ) return new WP_Error( 'bic', __( 'Die BIC ist ungültig (8 oder 11 Zeichen) – sie kann auch leer bleiben.', 'club-manager' ) );
+                if ( $holder === '' ) return new WP_Error( 'holder', __( 'Bitte den Kontoinhaber angeben.', 'club-manager' ) );
+                if ( empty( $in['bank_consent'] ) ) return new WP_Error( 'consent', __( 'Bitte bestätige die Einzugsermächtigung für die neue Bankverbindung.', 'club-manager' ) );
                 $bank = [ 'iban' => TB_Security::encrypt( $iban ), 'iban_masked' => self::mask_iban( $iban ), 'bic' => $bic,
                           'holder' => TB_Security::encrypt( $holder ), 'consent_at' => current_time( 'mysql' ) ];
             }
         }
-        if ( ! $fields && ! $bank ) return new WP_Error( 'none', 'Es wurden keine Änderungen vorgenommen.' );
+        if ( ! $fields && ! $bank ) return new WP_Error( 'none', __( 'Es wurden keine Änderungen vorgenommen.', 'club-manager' ) );
 
         $id = self::insert_request( $member->id, 'data', [ 'fields' => $fields, 'bank' => $bank ] );
         self::notify_new( $id, $member, 'data' );
@@ -150,18 +150,18 @@ class TB_Portal {
 
     /** Selbstgemeldete Arbeitsstunden. */
     public static function create_hours_request( $member, array $in ) {
-        if ( ! self::hours_enabled() ) return new WP_Error( 'off', 'Diese Funktion ist nicht verfügbar.' );
+        if ( ! self::hours_enabled() ) return new WP_Error( 'off', __( 'Diese Funktion ist nicht verfügbar.', 'club-manager' ) );
         $date  = sanitize_text_field( wp_unslash( $in['date'] ?? '' ) );
         $hours = round( (float) str_replace( ',', '.', (string) ( $in['hours'] ?? 0 ) ), 2 );
         $text  = trim( sanitize_text_field( wp_unslash( $in['description'] ?? '' ) ) );
         $today = current_time( 'Y-m-d' );
-        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) return new WP_Error( 'date', 'Bitte ein gültiges Datum angeben.' );
-        if ( $date > $today ) return new WP_Error( 'future', 'Arbeitsstunden können nicht für die Zukunft gemeldet werden.' );
-        if ( $date < ( (int) date( 'Y', strtotime( $today ) ) - 1 ) . '-01-01' ) return new WP_Error( 'old', 'Das Datum liegt zu weit zurück.' );
-        if ( $hours <= 0 || $hours > self::hours_max() ) return new WP_Error( 'hours', sprintf( 'Bitte zwischen 0,25 und %s Stunden angeben.', rtrim( rtrim( number_format( self::hours_max(), 2, ',', '' ), '0' ), ',' ) ) );
-        if ( strlen( $text ) < 3 ) return new WP_Error( 'text', 'Bitte kurz beschreiben, was gemacht wurde.' );
-        if ( strlen( $text ) > 200 ) return new WP_Error( 'text', 'Die Beschreibung ist zu lang (max. 200 Zeichen).' );
-        if ( self::pending_exists( $member->id, 'hours' ) >= 10 ) return new WP_Error( 'many', 'Es liegen bereits 10 offene Meldungen vor – bitte warte auf die Bearbeitung.' );
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) return new WP_Error( 'date', __( 'Bitte ein gültiges Datum angeben.', 'club-manager' ) );
+        if ( $date > $today ) return new WP_Error( 'future', __( 'Arbeitsstunden können nicht für die Zukunft gemeldet werden.', 'club-manager' ) );
+        if ( $date < ( (int) date( 'Y', strtotime( $today ) ) - 1 ) . '-01-01' ) return new WP_Error( 'old', __( 'Das Datum liegt zu weit zurück.', 'club-manager' ) );
+        if ( $hours <= 0 || $hours > self::hours_max() ) return new WP_Error( 'hours', sprintf( __( 'Bitte zwischen 0,25 und %s Stunden angeben.', 'club-manager' ), rtrim( rtrim( number_format( self::hours_max(), 2, ',', '' ), '0' ), ',' ) ) );
+        if ( strlen( $text ) < 3 ) return new WP_Error( 'text', __( 'Bitte kurz beschreiben, was gemacht wurde.', 'club-manager' ) );
+        if ( strlen( $text ) > 200 ) return new WP_Error( 'text', __( 'Die Beschreibung ist zu lang (max. 200 Zeichen).', 'club-manager' ) );
+        if ( self::pending_exists( $member->id, 'hours' ) >= 10 ) return new WP_Error( 'many', __( 'Es liegen bereits 10 offene Meldungen vor – bitte warte auf die Bearbeitung.', 'club-manager' ) );
 
         $id = self::insert_request( $member->id, 'hours', [ 'date' => $date, 'hours' => $hours, 'description' => $text ] );
         self::notify_new( $id, $member, 'hours' );
@@ -186,9 +186,9 @@ class TB_Portal {
     public static function approve( $id, $approver_id ) {
         global $wpdb;
         $r = self::get_request( $id );
-        if ( ! $r || $r->status !== 'pending' ) return new WP_Error( 'state', 'Der Antrag ist nicht mehr offen.' );
+        if ( ! $r || $r->status !== 'pending' ) return new WP_Error( 'state', __( 'Der Antrag ist nicht mehr offen.', 'club-manager' ) );
         $row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tb_members WHERE id = %d", $r->member_id ) );
-        if ( ! $row ) return new WP_Error( 'member', 'Mitglied nicht gefunden.' );
+        if ( ! $row ) return new WP_Error( 'member', __( 'Mitglied nicht gefunden.', 'club-manager' ) );
         $member = TB_Security::decrypt_member( $row );
         $p = json_decode( $r->payload, true ) ?: [];
 
@@ -225,7 +225,7 @@ class TB_Portal {
     public static function reject( $id, $approver_id, $note = '' ) {
         global $wpdb;
         $r = self::get_request( $id );
-        if ( ! $r || $r->status !== 'pending' ) return new WP_Error( 'state', 'Der Antrag ist nicht mehr offen.' );
+        if ( ! $r || $r->status !== 'pending' ) return new WP_Error( 'state', __( 'Der Antrag ist nicht mehr offen.', 'club-manager' ) );
         $note = substr( sanitize_text_field( $note ), 0, 250 );
         $wpdb->update( $wpdb->prefix . 'tb_member_requests', [ 'status' => 'rejected', 'decided_by' => $approver_id, 'decided_at' => current_time( 'mysql' ), 'decision_note' => $note ], [ 'id' => $r->id ] );
         $row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tb_members WHERE id = %d", $r->member_id ) );
@@ -256,21 +256,21 @@ class TB_Portal {
 
     // ── Benachrichtigungen ────────────────────────────────────────────
 
-    private static function type_label( $type ) { return $type === 'hours' ? 'Arbeitsstunden-Meldung' : 'Änderung der Mitgliedsdaten'; }
+    private static function type_label( $type ) { return $type === 'hours' ? 'Arbeitsstunden-Meldung' : __( 'Änderung der Mitgliedsdaten', 'club-manager' ); }
 
     private static function notify_new( $id, $member, $type ) {
         $to = self::notify_emails();
         if ( ! $to ) return;
-        wp_mail( $to, 'Neuer Antrag im Mitgliederbereich: ' . self::type_label( $type ),
-            sprintf( "%s hat im Mitgliederbereich einen Antrag gestellt (%s).\n\nBearbeiten: %s\n", trim( $member->first_name . ' ' . $member->last_name ), self::type_label( $type ), admin_url( 'admin.php?page=tennis-requests' ) ) );
+        wp_mail( $to, __( 'Neuer Antrag im Mitgliederbereich: ', 'club-manager' ) . self::type_label( $type ),
+            sprintf( __( "%s hat im Mitgliederbereich einen Antrag gestellt (%s).\n\nBearbeiten: %s\n", 'club-manager' ), trim( $member->first_name . ' ' . $member->last_name ), self::type_label( $type ), admin_url( 'admin.php?page=tennis-requests' ) ) );
     }
 
     private static function notify_decision( $r, $member, $approved, $note ) {
         if ( empty( $member->email ) || ! is_email( $member->email ) ) return;
-        $subject = $approved ? 'Dein Antrag wurde genehmigt' : 'Dein Antrag wurde abgelehnt';
-        $body = sprintf( "Hallo %s,\n\ndein Antrag (%s) wurde %s.\n", $member->first_name, self::type_label( $r->type ), $approved ? 'genehmigt' : 'abgelehnt' );
-        if ( ! $approved && $note ) $body .= "\nBegründung: " . $note . "\n";
-        wp_mail( $member->email, $subject . ' – ' . get_bloginfo( 'name' ), $body . "\nViele Grüße\n" . get_bloginfo( 'name' ) );
+        $subject = $approved ? __( 'Dein Antrag wurde genehmigt', 'club-manager' ) : __( 'Dein Antrag wurde abgelehnt', 'club-manager' );
+        $body = sprintf( __( "Hallo %s,\n\ndein Antrag (%s) wurde %s.\n", 'club-manager' ), $member->first_name, self::type_label( $r->type ), $approved ? 'genehmigt' : 'abgelehnt' );
+        if ( ! $approved && $note ) $body .= __( "\nBegründung: ", 'club-manager' ) . $note . "\n";
+        wp_mail( $member->email, $subject . ' – ' . get_bloginfo( 'name' ), $body . __( "\nViele Grüße\n", 'club-manager' ) . get_bloginfo( 'name' ) );
     }
 
     // ── Darstellung der Antragsinhalte (Backend) ──────────────────────
@@ -287,7 +287,7 @@ class TB_Portal {
         }
         foreach ( (array) ( $p['fields'] ?? [] ) as $k => $pair ) $lines[] = [ self::DATA_FIELDS[ $k ] ?? $k, ( $pair[0] !== '' ? $pair[0] : '—' ) . ' → ' . ( $pair[1] !== '' ? $pair[1] : '—' ) ];
         if ( ! empty( $p['bank'] ) ) {
-            $lines[] = [ 'Neue IBAN', $reveal_bank ? TB_Security::decrypt( $p['bank']['iban'] ) : $p['bank']['iban_masked'] . ' (nur Administratoren)' ];
+            $lines[] = [ 'Neue IBAN', $reveal_bank ? TB_Security::decrypt( $p['bank']['iban'] ) : $p['bank']['iban_masked'] . __( ' (nur Administratoren)', 'club-manager' ) ];
             if ( $reveal_bank ) {
                 $lines[] = [ 'BIC', $p['bank']['bic'] ?: '—' ];
                 $lines[] = [ 'Kontoinhaber', TB_Security::decrypt( $p['bank']['holder'] ) ];
@@ -310,7 +310,7 @@ class TB_Portal {
     }
 
     private static function status_label( $s ) {
-        return [ 'pending' => '⏳ wird geprüft', 'approved' => '✅ genehmigt', 'rejected' => '❌ abgelehnt', 'withdrawn' => '↩️ zurückgezogen' ][ $s ] ?? $s;
+        return [ 'pending' => __( '⏳ wird geprüft', 'club-manager' ), 'approved' => '✅ genehmigt', 'rejected' => '❌ abgelehnt', 'withdrawn' => __( '↩️ zurückgezogen', 'club-manager' ) ][ $s ] ?? $s;
     }
 
     public static function shortcode() {
@@ -462,25 +462,25 @@ class TB_Portal {
     public static function handle_submit_data() {
         check_admin_referer( 'tb_portal_data' );
         $m = self::resolve_member( absint( $_POST['member_id'] ?? 0 ) );
-        if ( ! $m || ! self::selfdata_enabled() ) wp_die( 'Nicht verfügbar.' );
-        self::back( 'data', $m->id, self::create_data_request( $m, $_POST ), 'Danke! Dein Änderungswunsch wurde übermittelt und wird geprüft.' );
+        if ( ! $m || ! self::selfdata_enabled() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ) );
+        self::back( 'data', $m->id, self::create_data_request( $m, $_POST ), __( 'Danke! Dein Änderungswunsch wurde übermittelt und wird geprüft.', 'club-manager' ) );
     }
 
     public static function handle_submit_hours() {
         check_admin_referer( 'tb_portal_hours' );
         $m = self::resolve_member( absint( $_POST['member_id'] ?? 0 ) );
-        if ( ! $m || ! self::hours_enabled() ) wp_die( 'Nicht verfügbar.' );
-        self::back( 'hours', $m->id, self::create_hours_request( $m, $_POST ), 'Danke! Deine Meldung wurde übermittelt und wird geprüft.' );
+        if ( ! $m || ! self::hours_enabled() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ) );
+        self::back( 'hours', $m->id, self::create_hours_request( $m, $_POST ), __( 'Danke! Deine Meldung wurde übermittelt und wird geprüft.', 'club-manager' ) );
     }
 
     public static function handle_withdraw() {
         check_admin_referer( 'tb_portal_withdraw' );
         $m = self::resolve_member( absint( $_POST['member_id'] ?? 0 ) );
-        if ( ! $m || ! self::active() ) wp_die( 'Nicht verfügbar.' );
+        if ( ! $m || ! self::active() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ) );
         $ids = array_map( fn( $x ) => (int) $x->id, self::members_for_user( get_current_user_id() ) );
         $rid = absint( $_POST['request_id'] ?? 0 );
         $r0  = self::get_request( $rid );
         $ok  = self::withdraw( $rid, $ids );
-        self::back( $r0 && $r0->type === 'hours' ? 'hours' : 'data', $m->id, $ok ? true : new WP_Error( 'x', 'Zurückziehen nicht möglich.' ), 'Der Antrag wurde zurückgezogen.' );
+        self::back( $r0 && $r0->type === 'hours' ? 'hours' : 'data', $m->id, $ok ? true : new WP_Error( 'x', __( 'Zurückziehen nicht möglich.', 'club-manager' ) ), __( 'Der Antrag wurde zurückgezogen.', 'club-manager' ) );
     }
 }

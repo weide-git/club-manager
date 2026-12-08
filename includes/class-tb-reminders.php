@@ -50,7 +50,7 @@ class TB_Reminders {
 
         $recipients = self::sanitize_recipients( $data['recipients'] ?? '' );
         if ( empty($recipients) ) {
-            return new WP_Error( 'no_recipients', 'Mindestens eine gültige Empfänger-E-Mail-Adresse ist erforderlich.' );
+            return new WP_Error( 'no_recipients', __( 'Mindestens eine gültige Empfänger-E-Mail-Adresse ist erforderlich.', 'club-manager' ) );
         }
 
         $row = [
@@ -114,7 +114,7 @@ class TB_Reminders {
     public static function greeting_defaults() {
         return [
             'subject' => 'Alles Gute zum Geburtstag, {vorname}!',
-            'body'    => "Liebe/r {vorname},\n\nzu deinem Geburtstag wünschen wir dir im Namen des gesamten Vereins alles Gute, Gesundheit und viele schöne Stunden – gern auch auf unserer Anlage.\n\nHerzliche Grüße\n{verein}",
+            'body'    => __( "Liebe/r {vorname},\n\nzu deinem Geburtstag wünschen wir dir im Namen des gesamten Vereins alles Gute, Gesundheit und viele schöne Stunden – gern auch auf unserer Anlage.\n\nHerzliche Grüße\n{verein}", 'club-manager' ),
         ];
     }
 
@@ -302,7 +302,7 @@ class TB_Reminders {
 
     private static function send_anniversary_digest( $rule, $hits ) {
         $club = get_bloginfo('name');
-        $subject = sprintf( '🎉 Mitgliedschafts-Jubiläen in %d Tagen – %s', (int) $rule->days_before, $club );
+        $subject = sprintf( __( '🎉 Mitgliedschafts-Jubiläen in %d Tagen – %s', 'club-manager' ), (int) $rule->days_before, $club );
 
         $rows = '';
         foreach ( $hits as $h ) {
@@ -311,9 +311,9 @@ class TB_Reminders {
                 esc_html($h->name), $h->years, esc_html($h->event_date)
             );
         }
-        $body = "<p>Folgende Mitglieder haben in {$rule->days_before} Tagen ein Mitgliedschafts-Jubiläum:</p>"
+        $body = sprintf( __( "<p>Folgende Mitglieder haben in %1$s Tagen ein Mitgliedschafts-Jubiläum:</p>", 'club-manager' ), $rule->days_before )
               . "<table>{$rows}</table>"
-              . '<p style="color:#888;font-size:12px">Diese Erinnerung wurde automatisch vom Club Manager gesendet.</p>';
+              . __( '<p style="color:#888;font-size:12px">Diese Erinnerung wurde automatisch vom Club Manager gesendet.</p>', 'club-manager' );
 
         $recipients = explode( ',', $rule->recipients );
         TB_Mailer::send_and_archive( implode(',', $recipients), $subject, $body );
@@ -334,7 +334,7 @@ class TB_Reminders {
         }
         $body = "<p>Folgende Mitglieder haben in {$rule->days_before} Tagen Geburtstag:</p>"
               . "<table>{$rows}</table>"
-              . '<p style="color:#888;font-size:12px">Diese Erinnerung wurde automatisch vom Club Manager gesendet.</p>';
+              . __( '<p style="color:#888;font-size:12px">Diese Erinnerung wurde automatisch vom Club Manager gesendet.</p>', 'club-manager' );
 
         $recipients = explode( ',', $rule->recipients );
         TB_Mailer::send_and_archive( implode(',', $recipients), $subject, $body );

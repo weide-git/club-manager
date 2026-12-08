@@ -122,7 +122,7 @@ Dieses Kapitel ist für die **Ersteinrichtung** durch einen Administrator. Danac
 | ☐ | Optional: Helfer-Bereich für das Handy einrichten (Seite, Ansicht, Aufgaben) | Verwaltung → Module, dann Verwaltung → Helfer-Bereich |
 | ☐ | Öffnungszeiten, Slot-Dauer, Vorausbuchung festlegen | Verwaltung → Einstellungen |
 | ☐ | Online-Zahlung nur falls gewünscht: Zahlungsarten (Stripe, PayPal, Mollie) einschalten, Zugangsdaten eintragen, „Verbindung testen" | Verwaltung → Einstellungen → Zahlung & SEPA |
-| ☐ | Captcha einrichten (schützt Formulare vor Spam, empfohlen) | Verwaltung → Einstellungen |
+| ☐ | Captcha einrichten (schützt Formulare vor Spam, empfohlen). Das Skript des Anbieters wird nur auf Seiten mit Formular geladen. Bitte den Anbieter (hCaptcha oder Google) in der Datenschutzerklärung nennen. | Verwaltung → Einstellungen |
 | ☐ | Plätze und Ressourcen prüfen | Betrieb → Plätze & Ressourcen |
 | ☐ | Mitgliedskategorien und Jahresbeiträge prüfen | Finanzen → Beiträge & Stunden → Kategorien & Tarife |
 | ☐ | Eintritts- und Austrittsgründe, Altersstufen, Kündigungsfrist pflegen | Verwaltung → Mitglieder-Einstellungen |

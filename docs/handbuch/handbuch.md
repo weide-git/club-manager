@@ -1618,6 +1618,17 @@ Eine ausführliche technische Liste steht in der Datei `DOKUMENTATION.md` im Plu
 - **Sperrzeiten und Serien-Ausnahmen mit Zeiträumen**, Mehrfachauswahl der Plätze
 - **Gegliedertes Menü** in vier Gruppen
 
+# Sprache: Formulare, Kalender und E-Mails auf Englisch
+
+Das Plugin wird auf Deutsch ausgeliefert. Für Beitrittsformular, Buchungskalender, öffentlichen Kalender, Mängel- und Stundenmeldung, Mitgliederportal, Veranstaltungs- und Dienstplan-Seiten sowie die E-Mails an Gäste und Mitglieder liegt zusätzlich eine **englische Übersetzung** bei (Ordner `languages`). Die Verwaltungsoberfläche und dieses Handbuch bleiben deutsch.
+
+**So schaltest du um:** Unter **Club Manager → Einstellungen → Technik → Sprache** wählst du *Automatisch*, *Deutsch* oder *English*.
+
+- **Automatisch** (Standard): Die Texte folgen der Sprache der Website (WordPress → Einstellungen → Allgemein → Website-Sprache). Mit einem Mehrsprachigkeits-Plugin wie Polylang, WPML oder TranslatePress richtet sich die Sprache nach dem jeweiligen Besucher.
+- **Deutsch / English**: erzwingt die Sprache unabhängig von der Website.
+
+**Eigene Übersetzung oder Korrekturen:** Die Vorlage `languages/club-manager.pot` lässt sich mit Poedit oder dem Plugin *Loco Translate* in weitere Sprachen übersetzen. Den Text des Vereinsnamens, Seitentitel und deine eigenen Mail-Vorlagen (z. B. Geburtstagsgruß, Erinnerungen) pflegst du weiterhin in der gewünschten Sprache selbst.
+
 # Updates über GitHub (optional)
 
 Unter **Einstellungen → Technik → Updates über GitHub** kannst du die Update-Prüfung einschalten (standardmäßig aus). Dann zeigt WordPress unter „Plugins“ an, wenn eine neue Version bereitsteht, und du kannst sie wie jedes andere Plugin-Update einspielen. Es werden keine Vereinsdaten übertragen. Das Repository ist voreingestellt; nur wer einen eigenen Fork nutzt, trägt dort `besitzer/repository` ein. Lege vor jedem Update ein Backup an. Ein neues Release erscheint spätestens nach 12 Stunden, sofort nach „Dashboard → Aktualisierungen → Erneut prüfen“.

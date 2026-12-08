@@ -1,4 +1,4 @@
-# Club Manager – WordPress Plugin v2.96.0
+# Club Manager – WordPress Plugin v2.96.1
 
 Vollständiges Vereinsverwaltungs- und Buchungssystem für Sportvereine jeder Sportart (WordPress).
 

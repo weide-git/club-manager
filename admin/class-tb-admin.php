@@ -646,6 +646,10 @@ class TB_Admin {
         // Sperre für Beiträge/Arbeitsstunden festgeschriebener Jahre (Standard aus)
         if ( isset( $_POST['lock_fees_present'] ) ) TB_Database::update_setting( 'lock_fees_closed_years', ! empty( $_POST['lock_fees_closed_years'] ) ? 1 : 0 );
         // GitHub-Update-Prüfung (Standard aus)
+        if ( isset( $_POST['public_lang_present'] ) ) {
+            $pl = sanitize_key( wp_unslash( $_POST['public_lang'] ?? 'auto' ) );
+            TB_Database::update_setting( 'public_lang', in_array( $pl, [ 'auto', 'de', 'en' ], true ) ? $pl : 'auto' );
+        }
         if ( isset( $_POST['update_check_present'] ) ) {
             TB_Database::update_setting( 'update_check_enabled', ! empty( $_POST['update_check_enabled'] ) ? 1 : 0 );
             $ur = trim( sanitize_text_field( wp_unslash( $_POST['update_repo'] ?? '' ) ) );

@@ -4,10 +4,11 @@ $rw    = TB_Bank::can();   // false = Kassenprüfer: nur lesen
 global $wpdb;
 $p     = $wpdb->prefix;
 $tab   = sanitize_key( $_GET['tab'] ?? ( $rw ? 'todo' : 'book' ) );
-if ( ! in_array( $tab, $rw ? [ 'todo', 'book', 'import', 'settings', 'tx' ] : [ 'book', 'tx' ], true ) ) $tab = $rw ? 'todo' : 'book';
+if ( ! in_array( $tab, $rw ? [ 'todo', 'book', 'import', 'settings', 'tx', 'ai' ] : [ 'book', 'tx' ], true ) ) $tab = $rw ? 'todo' : 'book';
 $year  = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : (int) current_time( 'Y' );
 $todo  = TB_Bank::todo_count();
 $tabs  = ! $rw ? [ 'book' => '📒 Kassenbuch' ] : [ 'todo' => '🔔 Zuordnen' . ( $todo ? ' (' . $todo . ')' : '' ), 'book' => '📒 Kassenbuch', 'import' => '⬆️ Import', 'settings' => '⚙️ Einstellungen' ];
+if ( $rw && TB_Bank_AI::ready( 'bank_ai_receipts' ) ) $tabs = array_slice( $tabs, 0, 3, true ) + [ 'ai' => '🤖 Belege' ] + array_slice( $tabs, 3, null, true );
 $post  = function ( $op, $fields = [], $multipart = false ) {
     echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline"' . ( $multipart ? ' enctype="multipart/form-data"' : '' ) . '>';
     wp_nonce_field( 'tb_bank' ); echo '<input type="hidden" name="action" value="tb_bank"><input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
@@ -68,8 +69,8 @@ if ( ! empty( $_GET['err'] ) ) echo '<div class="notice notice-error"><p>' . esc
     <td style="text-align:right"><?php echo $amount_html( (float) $r->amount ); ?></td>
     <td>
         <?php if ( $has ): ?>
-            <span style="display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:<?php echo $s['conf'] === 'sure' ? '#d6f5df' : '#fff3cd'; ?>"><?php echo $s['conf'] === 'sure' ? 'sicher' : 'wahrscheinlich'; ?></span>
-            <?php echo esc_html( $s['label'] ); ?>
+            <span style="display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:<?php echo $s['conf'] === 'sure' ? '#d6f5df' : '#fff3cd'; ?>"><?php echo ! empty( $s['ai'] ) ? '🤖 KI-Vorschlag' : ( $s['conf'] === 'sure' ? 'sicher' : 'wahrscheinlich' ); ?></span>
+            <?php echo esc_html( $s['label'] ); ?><?php if ( ! empty( $s['reason'] ) ) echo '<br><span style="font-size:12px;color:#555">' . esc_html( $s['reason'] ) . '</span>'; ?>
         <?php else: ?>
             <span style="color:#b32d2e"><?php _e('Nicht zugeordnet', 'club-manager'); ?></span><?php if ( ! empty( $s['hint'] ) ) echo '<br><span style="font-size:12px;color:#555">' . esc_html( $s['hint'] ) . '</span>'; ?>
         <?php endif; ?>
@@ -110,6 +111,17 @@ if ( ! empty( $_GET['err'] ) ) echo '<div class="notice notice-error"><p>' . esc
     <span class="description"><?php _e('„Sicher“ heißt: IBAN, E-Mail oder Mitgliedsnummer passen und der Betrag stimmt genau mit offenen Posten (oder einer Buchungsnummer) überein. Standard: aus – dann bestätigst du Vorschläge selbst.', 'club-manager'); ?></span></p>
     <p><button class="button button-primary"><?php _e('Speichern', 'club-manager'); ?></button></p>
 </form>
+<?php if ( TB_Bank_AI::any_on() ): ?>
+<h2 style="margin-top:26px">🤖 <?php _e('KI-Hilfen im Kassenbuch', 'club-manager'); ?></h2>
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+    <?php wp_nonce_field( 'tb_bank_ai' ); ?><input type="hidden" name="action" value="tb_bank_ai"><input type="hidden" name="op" value="settings">
+    <p><label><strong><?php _e('KI-Anbieter für das Kassenbuch','club-manager'); ?></strong><br><select name="provider">
+        <option value=""><?php printf( esc_html__('wie bei den Zählerständen (%s)','club-manager'), esc_html( TB_Meter_Reader::provider_label( TB_Meter_Reader::provider() ) ) ); ?></option>
+        <?php foreach ( TB_Meter_Reader::PROVIDERS as $k => $l ): ?><option value="<?php echo esc_attr( $k ); ?>" <?php selected( (string) TB_Database::get_setting( 'bank_ai_provider', '' ), $k ); ?>><?php echo esc_html( $l ); ?></option><?php endforeach; ?>
+    </select></label><br><span class="description"><?php _e('Belege und Kontobewegungen enthalten oft Namen und Bankdaten. Für diese Daten kannst du einen anderen Anbieter wählen als für Zählerfotos – z. B. einen eigenen Server (Ollama), damit nichts den Verein verlässt. Zugangsdaten stehen unter Zählerstände → Einstellungen. Der Kassenprüfer sieht diese Funktionen nicht.','club-manager'); ?></span></p>
+    <p><button class="button button-primary"><?php _e('Speichern','club-manager'); ?></button></p>
+</form>
+<?php endif; ?>
 
 <h2><?php _e('Konten', 'club-manager'); ?></h2>
 <p class="description"><?php _e('Beliebig viele Konten: Bankkonten, PayPal, Barkassen (z. B. Kasse Jugend). Der Startsaldo ist der Kontostand VOR der ersten hier erfassten oder importierten Buchung – damit stimmen Anfangs- und Endbestand. Mit IBAN beim Konto erkennt der Import CAMT-Auszüge automatisch, und Überweisungen zwischen eigenen Konten werden als Umbuchung vorgeschlagen.', 'club-manager'); ?></p>
@@ -217,6 +229,46 @@ if ( ! empty( $_GET['err'] ) ) echo '<div class="notice notice-error"><p>' . esc
     <td><a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=tennis-bank&tab=tx&id=' . (int) $r->id ) ); ?>"><?php _e('Öffnen','club-manager'); ?></a></td>
 </tr><?php endforeach; if ( ! $list ) echo '<tr><td colspan="7">Keine Buchungen in diesem Jahr.</td></tr>'; ?></tbody></table>
 
+<?php elseif ( $tab === 'ai' ): ?>
+<?php
+    $pend = TB_Bank_AI::pending_list();
+    $aipost = function ( $op, $fields = [] ) { echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'; wp_nonce_field( 'tb_bank_ai' ); echo '<input type="hidden" name="action" value="tb_bank_ai"><input type="hidden" name="op" value="' . esc_attr( $op ) . '">'; foreach ( $fields as $k => $v ) echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">'; };
+?>
+<div style="max-width:1000px">
+<h2>🤖 <?php _e('Belege auslesen', 'club-manager'); ?></h2>
+<?php if ( TB_Bank_AI::is_cloud() ): ?><div class="notice notice-warning inline"><p><?php printf( esc_html__('Der Beleg wird zur Auswertung an den KI-Dienst „%s“ übertragen. Bitte keine Belege mit privaten Daten Dritter hochladen (z. B. Auslagen von Mitgliedern mit Bankdaten), solange der Dienst nicht datenschutzgerecht eingerichtet und in der Datenschutzerklärung genannt ist.','club-manager'), esc_html( TB_Bank_AI::provider_name() ) ); ?></p></div>
+<?php else: ?><p class="description">🔒 <?php printf( esc_html__('Die Auswertung läuft auf dem eigenen Server (%s); der Beleg verlässt den Verein nicht.','club-manager'), esc_html( TB_Bank_AI::provider_name() ) ); ?></p><?php endif; ?>
+<?php $aipost( 'read' ); ?>
+    <p style="background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:12px 16px"><input type="file" name="receipt[]" multiple accept=".pdf,image/*" required>
+    <button class="button button-primary" onclick="this.textContent='<?php echo esc_js( __('Wird ausgelesen …','club-manager') ); ?>'"><?php _e('Belege auslesen','club-manager'); ?></button><br>
+    <span class="description"><?php _e('Foto oder PDF (bis 5 Dateien). Die KI schlägt Datum, Betrag, Aussteller und Kategorie vor; du prüfst alles, bevor eine Buchung entsteht. Ist die Zahlung schon im Kontoauszug, hängst du den Beleg dort an, statt eine zweite Buchung anzulegen.','club-manager'); ?></span></p>
+</form>
+<?php foreach ( $pend as $mid => $r ): $media = TB_Media::get( $mid ); ?>
+<div style="border:1px solid #c3c4c7;border-radius:8px;padding:10px 16px;margin:14px 0;background:#fff">
+    <h3 style="margin:4px 0">🧾 <?php echo esc_html( $r['name'] ); ?> <a class="button button-small" target="_blank" href="<?php echo esc_url( TB_Media::url( $mid ) ); ?>"><?php _e('Beleg ansehen','club-manager'); ?></a></h3>
+    <?php if ( ! empty( $r['links'] ) ): ?>
+    <div style="background:#eef7ff;border:1px solid #b6d4f5;border-radius:6px;padding:8px 12px;margin:6px 0"><strong>🔗 <?php _e('Passende Abbuchung im Kontoauszug','club-manager'); ?></strong>
+        <?php foreach ( $r['links'] as $l ): ?><div style="margin-top:6px"><?php echo $l['best'] ? '⭐ ' : ''; ?><?php echo esc_html( date_i18n( 'd.m.Y', strtotime( $l['date'] ) ) . ' · ' . TB_Bank::money( $l['amount'] ) . ' · ' . $l['party'] . ' · ' . $l['purpose'] ); ?>
+            <?php if ( $l['why'] ) echo '<br><span style="font-size:12px;color:#555">' . esc_html( $l['why'] ) . '</span>'; ?>
+            <?php $aipost( 'attach', [ 'mid' => $mid, 'tx' => $l['id'] ] ); ?> <button class="button button-small<?php echo $l['best'] ? ' button-primary' : ''; ?>"><?php _e('Beleg hier anhängen','club-manager'); ?></button></form></div><?php endforeach; ?></div>
+    <?php endif; ?>
+    <?php $aipost( 'create', [ 'mid' => $mid ] ); ?>
+    <table class="form-table" style="margin:0"><tr>
+        <td><label><?php _e('Datum','club-manager'); ?><br><input type="date" name="date" value="<?php echo esc_attr( $r['date'] ); ?>" required></label></td>
+        <td><label><?php _e('Art','club-manager'); ?><br><select name="dir"><option value="out" <?php selected( $r['direction'], 'expense' ); ?>><?php _e('Ausgabe','club-manager'); ?></option><option value="in" <?php selected( $r['direction'], 'income' ); ?>><?php _e('Einnahme','club-manager'); ?></option></select></label></td>
+        <td><label><?php _e('Betrag (€)','club-manager'); ?><br><input type="text" name="amount" size="9" value="<?php echo esc_attr( $r['total'] !== null ? number_format( $r['total'], 2, ',', '' ) : '' ); ?>" required></label></td>
+        <td><label><?php _e('Konto','club-manager'); ?><br><select name="account"><?php $dk = $r['paid'] === 'cash' ? 'cash' : 'bank'; $dacc = TB_Bank::default_account( $dk ); echo $acc_options( $dacc ? $dacc->id : 0 ); ?></select></label></td>
+        <td><label><?php _e('Kategorie','club-manager'); ?><br><select name="category"><?php $o = $cat_options(); if ( $r['category'] ) $o = str_replace( 'value="' . (int) $r['category'] . '"', 'value="' . (int) $r['category'] . '" selected', $o ); echo $o; ?></select></label></td>
+    </tr><tr>
+        <td colspan="2"><label><?php _e('Aussteller / Gegenpartei','club-manager'); ?><br><input type="text" name="party" style="width:100%" value="<?php echo esc_attr( $r['vendor'] ); ?>"></label></td>
+        <td colspan="3"><label><?php _e('Verwendungszweck','club-manager'); ?><br><input type="text" name="purpose" style="width:100%" value="<?php echo esc_attr( trim( $r['description'] . ( $r['invoice_no'] !== '' ? ' (Rechnung ' . $r['invoice_no'] . ')' : '' ) . ( $r['vat'] ? ' – MwSt. ' . implode( '/', array_map( fn( $v ) => rtrim( rtrim( number_format( $v, 1, ',', '' ), '0' ), ',' ) . ' %', $r['vat'] ) ) : '' ) ) ); ?>"></label></td>
+    </tr></table>
+    <p><button class="button button-primary"><?php _e('Als neue Buchung anlegen','club-manager'); ?></button> <span class="description"><?php _e('Nur wenn die Zahlung nicht im Kontoauszug auftaucht (z. B. Barauslage) – sonst oben anhängen.','club-manager'); ?></span></form>
+    <?php $aipost( 'discard', [ 'mid' => $mid ] ); ?> <button class="button button-small button-link-delete"><?php _e('Verwerfen','club-manager'); ?></button></form></p>
+</div>
+<?php endforeach; ?>
+<?php if ( ! $pend ): ?><p class="description"><?php _e('Keine ausgelesenen Belege offen. Nicht übernommene Belege werden nach einem Tag automatisch gelöscht.','club-manager'); ?></p><?php endif; ?>
+</div>
 <?php elseif ( $tab === 'tx' ): ?>
 <?php
     $id = absint( $_GET['id'] ?? 0 ); $tx = TB_Bank::get( $id );
@@ -250,6 +302,9 @@ if ( ! empty( $_GET['err'] ) ) echo '<div class="notice notice-error"><p>' . esc
 <?php elseif ( $tx->status === 'new' ): ?>
     <h2><?php _e('Zuordnen', 'club-manager'); ?></h2>
     <?php if ( ! empty( $sug['hint'] ) ) echo '<p class="description">' . esc_html( $sug['hint'] ) . '</p>'; ?>
+    <?php if ( $rw && $tx->status === 'new' && ( TB_Bank_AI::ready( 'bank_ai_category' ) || ( (float) $tx->amount > 0 && TB_Bank_AI::ready( 'bank_ai_unclear' ) ) ) ): ?>
+    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline"><?php wp_nonce_field( 'tb_bank_ai' ); ?><input type="hidden" name="action" value="tb_bank_ai"><input type="hidden" name="op" value="suggest"><input type="hidden" name="id" value="<?php echo (int) $tx->id; ?>"><button class="button button-small">🤖 <?php _e('KI-Vorschlag holen','club-manager'); ?></button></form>
+    <?php endif; ?>
 
     <?php if ( (float) $tx->amount > 0 ): ?>
     <div style="border:1px solid #ddd;border-radius:6px;padding:12px 16px;margin:10px 0">

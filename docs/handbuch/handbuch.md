@@ -122,7 +122,7 @@ Dieses Kapitel ist für die **Ersteinrichtung** durch einen Administrator. Danac
 | ☐ | Optional: Helfer-Bereich für das Handy einrichten (Seite, Ansicht, Aufgaben) | Verwaltung → Module, dann Verwaltung → Helfer-Bereich |
 | ☐ | Öffnungszeiten, Slot-Dauer, Vorausbuchung festlegen | Verwaltung → Einstellungen |
 | ☐ | Online-Zahlung nur falls gewünscht: Zahlungsarten (Stripe, PayPal, Mollie) einschalten, Zugangsdaten eintragen, „Verbindung testen" | Verwaltung → Einstellungen → Zahlung & SEPA |
-| ☐ | Captcha einrichten (schützt Formulare vor Spam, empfohlen) | Verwaltung → Einstellungen |
+| ☐ | Captcha einrichten (schützt Formulare vor Spam, empfohlen). Das Skript des Anbieters wird nur auf Seiten mit Formular geladen. Bitte den Anbieter (hCaptcha oder Google) in der Datenschutzerklärung nennen. | Verwaltung → Einstellungen |
 | ☐ | Plätze und Ressourcen prüfen | Betrieb → Plätze & Ressourcen |
 | ☐ | Mitgliedskategorien und Jahresbeiträge prüfen | Finanzen → Beiträge & Stunden → Kategorien & Tarife |
 | ☐ | Eintritts- und Austrittsgründe, Altersstufen, Kündigungsfrist pflegen | Verwaltung → Mitglieder-Einstellungen |
@@ -1617,6 +1617,28 @@ Eine ausführliche technische Liste steht in der Datei `DOKUMENTATION.md` im Plu
 - **Übersicht** als Startseite und **Änderungsprotokoll**
 - **Sperrzeiten und Serien-Ausnahmen mit Zeiträumen**, Mehrfachauswahl der Plätze
 - **Gegliedertes Menü** in vier Gruppen
+
+# KI-Hilfen im Kassenbuch (optional)
+
+Für den Kassierer gibt es vier KI-Funktionen. Alle sind **standardmäßig aus**, lassen sich **einzeln** einschalten (Verwaltung → Module → Funktionen) und machen **nur Vorschläge**: Es wird nie etwas ohne deine Bestätigung gebucht. Voraussetzung ist ein KI-Zugang unter *Zählerstände → Einstellungen* (Haken „Automatische Auslesung einschalten“).
+
+- **Belege auslesen:** Im Kassenbuch erscheint der Reiter **🤖 Belege**. Foto oder PDF hochladen: Datum, Betrag, Aussteller, Steuersatz und Kategorie werden vorgeschlagen. Du prüfst alles und legst die Buchung an, oder du hängst den Beleg an eine vorhandene Buchung aus dem Kontoauszug. Ist die Zahlung schon im Kontoauszug, bitte dort anhängen statt eine zweite Buchung anzulegen. Nicht übernommene Belege werden nach einem Tag gelöscht.
+- **Beleg und Abbuchung verknüpfen:** Zum ausgelesenen Beleg wird die passende Abbuchung vorgeschlagen (Betrag, Datum, Aussteller), mit kurzer Begründung. Ein Klick hängt den Beleg an.
+- **Unklare Zahlungseingänge:** Bei Zahlungen, die die festen Regeln nicht zuordnen können, erscheint ein Hinweis mit Begründung. Es wird nichts gebucht.
+- **Kategorie-Vorschläge:** Für nicht zugeordnete Buchungen schlägt die KI eine Kategorie vor, gelernt aus deinen bisherigen Buchungen. Sie erscheint als „🤖 KI-Vorschlag“; mit „Bestätigen“ übernimmst du sie. Auf der Buchungsseite holt „KI-Vorschlag holen“ einen Vorschlag von Hand.
+
+**Datenschutz:** Belege und Kontobewegungen enthalten Namen und manchmal Bankdaten. Bei einem Cloud-Anbieter werden sie dorthin übertragen; das gehört in die Datenschutzerklärung. Der **kostenlose Gemini-Tarif** erlaubt Google, die Daten zur Verbesserung seiner Dienste zu nutzen, auch mit menschlicher Prüfung – dafür keine Belege mit privaten Daten Dritter verwenden. Besser: ein bezahlter Zugang oder ein **eigener Server**. Dafür gibt es unter *Zählerstände → Einstellungen* den Anbieter „Eigener Server (OpenAI-kompatibel, z. B. Ollama)“ mit Adresse und Modell (mit Bilderkennung, z. B. qwen2.5vl); die Auswertung läuft ohne Grafikkarte langsam, nichts verlässt den Verein. Im Kassenbuch kannst du unter *Einstellungen → KI-Hilfen* einen anderen Anbieter wählen als für die Zählerfotos.
+
+# Sprache: Formulare, Kalender und E-Mails auf Englisch
+
+Das Plugin wird auf Deutsch ausgeliefert. Für Beitrittsformular, Buchungskalender, öffentlichen Kalender, Mängel- und Stundenmeldung, Mitgliederportal, Veranstaltungs- und Dienstplan-Seiten sowie die E-Mails an Gäste und Mitglieder liegt zusätzlich eine **englische Übersetzung** bei (Ordner `languages`). Die Verwaltungsoberfläche und dieses Handbuch bleiben deutsch.
+
+**So schaltest du um:** Unter **Club Manager → Einstellungen → Technik → Sprache** wählst du *Automatisch*, *Deutsch* oder *English*.
+
+- **Automatisch** (Standard): Die Texte folgen der Sprache der Website (WordPress → Einstellungen → Allgemein → Website-Sprache). Mit einem Mehrsprachigkeits-Plugin wie Polylang, WPML oder TranslatePress richtet sich die Sprache nach dem jeweiligen Besucher.
+- **Deutsch / English**: erzwingt die Sprache unabhängig von der Website.
+
+**Eigene Übersetzung oder Korrekturen:** Die Vorlage `languages/club-manager.pot` lässt sich mit Poedit oder dem Plugin *Loco Translate* in weitere Sprachen übersetzen. Den Text des Vereinsnamens, Seitentitel und deine eigenen Mail-Vorlagen (z. B. Geburtstagsgruß, Erinnerungen) pflegst du weiterhin in der gewünschten Sprache selbst.
 
 # Updates über GitHub (optional)
 

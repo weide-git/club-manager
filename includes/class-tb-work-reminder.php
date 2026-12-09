@@ -10,9 +10,9 @@ class TB_Work_Reminder {
 
     public static function default_subject() { return 'Erinnerung: Arbeitsstunden {jahr}'; }
     public static function default_body() {
-        return "<p>Hallo {vorname},</p>\n<p>laut unseren Unterlagen hast du für {jahr} bisher {geleistet} von {pflicht} Arbeitsstunden geleistet – es fehlen noch <strong>{fehlend} Stunden</strong>.</p>\n"
-             . "<p>Werden die Stunden bis zum {frist} nicht geleistet, wird laut Beitragsordnung eine Ausgleichszahlung von <strong>{betrag}</strong> fällig, die wir per Lastschrift einziehen.</p>\n"
-             . "<p>Termine für Arbeitseinsätze erfährst du vom Vorstand. Falls du bereits Stunden geleistet hast, die hier fehlen, gib uns bitte kurz Bescheid.</p>\n<p>Sportliche Grüße<br>Dein Vorstand</p>";
+        return __( "<p>Hallo {vorname},</p>\n<p>laut unseren Unterlagen hast du für {jahr} bisher {geleistet} von {pflicht} Arbeitsstunden geleistet – es fehlen noch <strong>{fehlend} Stunden</strong>.</p>\n", 'club-manager' )
+             . __( "<p>Werden die Stunden bis zum {frist} nicht geleistet, wird laut Beitragsordnung eine Ausgleichszahlung von <strong>{betrag}</strong> fällig, die wir per Lastschrift einziehen.</p>\n", 'club-manager' )
+             . __( "<p>Termine für Arbeitseinsätze erfährst du vom Vorstand. Falls du bereits Stunden geleistet hast, die hier fehlen, gib uns bitte kurz Bescheid.</p>\n<p>Sportliche Grüße<br>Dein Vorstand</p>", 'club-manager' );
     }
 
     /** Aktive Mitglieder mit fehlenden Stunden: [ [ member, balance ], … ] */
@@ -36,7 +36,7 @@ class TB_Work_Reminder {
 
     /** Erinnerung als Kampagne anlegen. Gibt die Kampagnen-ID oder WP_Error zurück. */
     public static function start( $year, array $ids, $subject, $body, $deadline ) {
-        if ( ! TB_Modules::enabled( 'email' ) ) return new WP_Error( 'email', 'Für den Versand muss das Modul „E-Mail an Mitglieder“ eingeschaltet sein.' );
+        if ( ! TB_Modules::enabled( 'email' ) ) return new WP_Error( 'email', __( 'Für den Versand muss das Modul „E-Mail an Mitglieder“ eingeschaltet sein.', 'club-manager' ) );
         $list = self::open_list( $year ); $rec = [];
         foreach ( $ids as $id ) {
             if ( ! isset( $list[ $id ] ) ) continue;
@@ -44,7 +44,7 @@ class TB_Work_Reminder {
             if ( ! is_email( $m->email ) ) continue;
             $rec[] = [ 'member_id' => (int) $m->id, 'email' => $m->email, 'name' => trim( $m->first_name . ' ' . $m->last_name ), 'vars' => self::vars( $m, $b, $year, $deadline ) ];
         }
-        if ( ! $rec ) return new WP_Error( 'none', 'Keine ausgewählten Mitglieder mit fehlenden Stunden und gültiger E-Mail-Adresse.' );
+        if ( ! $rec ) return new WP_Error( 'none', __( 'Keine ausgewählten Mitglieder mit fehlenden Stunden und gültiger E-Mail-Adresse.', 'club-manager' ) );
         $id = TB_Bulk_Email::create_campaign( $subject, $body, $rec, [ 'send_mode' => 'single',
             'from_name' => TB_Database::get_setting( 'bulk_email_from_name', '' ), 'from_email' => TB_Database::get_setting( 'bulk_email_from', '' ), 'reply_to' => TB_Database::get_setting( 'bulk_email_reply_to', '' ),
             'filter_desc' => sprintf( 'Erinnerung Arbeitsstunden %d (%d Mitglieder)', $year, count( $rec ) ) ] );
@@ -61,10 +61,10 @@ class TB_Work_Reminder {
         $list = self::open_list( $year ); $first = null;
         foreach ( $ids as $id ) if ( isset( $list[ $id ] ) ) { $first = $list[ $id ]; break; }
         if ( ! $first ) $first = reset( $list ) ?: null;
-        if ( ! $first ) return new WP_Error( 'none', 'Es gibt keine Mitglieder mit fehlenden Stunden.' );
+        if ( ! $first ) return new WP_Error( 'none', __( 'Es gibt keine Mitglieder mit fehlenden Stunden.', 'club-manager' ) );
         [ $m, $b ] = $first; $v = self::vars( $m, $b, $year, $deadline ) + [ 'vorname' => $m->first_name, 'name' => trim( $m->first_name . ' ' . $m->last_name ) ];
         foreach ( $v as $k => $x ) { $body = str_replace( '{' . $k . '}', esc_html( $x ), $body ); $subject = str_replace( '{' . $k . '}', $x, $subject ); }
         $me = wp_get_current_user()->user_email;
-        return TB_Mailer::send_and_archive( $me, '[Test] ' . $subject, $body, [ 'Content-Type: text/html; charset=UTF-8' ], [], false ) ? $me : new WP_Error( 'mail', 'Die Testmail konnte nicht gesendet werden.' );
+        return TB_Mailer::send_and_archive( $me, '[Test] ' . $subject, $body, [ 'Content-Type: text/html; charset=UTF-8' ], [], false ) ? $me : new WP_Error( 'mail', __( 'Die Testmail konnte nicht gesendet werden.', 'club-manager' ) );
     }
 }

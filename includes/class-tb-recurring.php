@@ -20,7 +20,7 @@ class TB_Recurring {
         }
 
         if ( empty($court_ids) ) {
-            return new WP_Error('no_court', 'Bitte mindestens einen Platz auswählen.');
+            return new WP_Error('no_court', __( 'Bitte mindestens einen Platz auswählen.', 'club-manager' ));
         }
 
         $total_generated = 0;
@@ -78,11 +78,11 @@ class TB_Recurring {
         // nirgends unter "Buchungen", ohne jede Fehlermeldung. Deshalb hier
         // hart validieren statt still auf Montag zurückzufallen.
         if ( empty( $days ) ) {
-            return new WP_Error('no_days', 'Bitte mindestens einen Wochentag auswählen.');
+            return new WP_Error('no_days', __( 'Bitte mindestens einen Wochentag auswählen.', 'club-manager' ));
         }
 
         $court       = TB_Courts::get( $court_id );
-        if ( ! $court ) return new WP_Error('no_court', 'Platz nicht gefunden.');
+        if ( ! $court ) return new WP_Error('no_court', __( 'Platz nicht gefunden.', 'club-manager' ));
 
         // Dauer in Stunden
         $duration = ( strtotime('1970-01-01 '.$end_time) - strtotime('1970-01-01 '.$start_time) ) / 3600;
@@ -125,7 +125,7 @@ class TB_Recurring {
         $series = $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$wpdb->prefix}tb_recurring WHERE id = %d", $series_id
         ) );
-        if ( ! $series ) return new WP_Error('not_found', 'Serie nicht gefunden.');
+        if ( ! $series ) return new WP_Error('not_found', __( 'Serie nicht gefunden.', 'club-manager' ));
 
         $days_of_week = array_map('intval', explode(',', $series->days_of_week));
         $end          = $series->date_end ?: date('Y-m-d', strtotime('+1 year'));
@@ -366,7 +366,7 @@ class TB_Recurring {
         global $wpdb;
 
         $series_ids = array_filter( array_map('absint', (array) $series_ids) );
-        if ( empty( $series_ids ) ) return new WP_Error('not_found', 'Serie nicht gefunden.');
+        if ( empty( $series_ids ) ) return new WP_Error('not_found', __( 'Serie nicht gefunden.', 'club-manager' ));
 
         $start_time = sanitize_text_field( $data['start_time'] );
         $end_time   = sanitize_text_field( $data['end_time'] );
@@ -383,7 +383,7 @@ class TB_Recurring {
         $member_id  = absint( $data['member_id'] ?? 0 ) ?: null;
 
         if ( empty( $days ) ) {
-            return new WP_Error('no_days', 'Bitte mindestens einen Wochentag auswählen.');
+            return new WP_Error('no_days', __( 'Bitte mindestens einen Wochentag auswählen.', 'club-manager' ));
         }
         $duration = ( strtotime('1970-01-01 '.$end_time) - strtotime('1970-01-01 '.$start_time) ) / 3600;
         if ( $duration <= 0 ) return new WP_Error('bad_time', 'Endzeit muss nach Startzeit liegen.');

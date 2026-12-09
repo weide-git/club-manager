@@ -66,11 +66,11 @@ class TB_Mollie {
         if ( is_wp_error( $r ) ) return $r;
         [ $code, $p ] = $r;
         if ( $code !== 200 ) return self::err( $code, $p );
-        if ( (string) ( $p['metadata']['booking_id'] ?? '' ) !== (string) $booking->id ) return [ 'state' => 'mismatch', 'note' => 'Zahlung gehört nicht zur Buchung' ];
+        if ( (string) ( $p['metadata']['booking_id'] ?? '' ) !== (string) $booking->id ) return [ 'state' => 'mismatch', 'note' => __( 'Zahlung gehört nicht zur Buchung', 'club-manager' ) ];
         $st = $p['status'] ?? '';
         if ( $st === 'paid' ) {
             if ( ( $p['amount']['value'] ?? '' ) !== number_format( (float) $booking->total_price, 2, '.', '' ) || strtoupper( (string) ( $p['amount']['currency'] ?? '' ) ) !== TB_Payments::currency() )
-                return [ 'state' => 'mismatch', 'note' => 'Betrag/Währung weichen ab (' . ( $p['amount']['value'] ?? '?' ) . ' ' . ( $p['amount']['currency'] ?? '' ) . ' statt ' . number_format( (float) $booking->total_price, 2, '.', '' ) . ')', 'ref' => $pid ];
+                return [ 'state' => 'mismatch', 'note' => __( 'Betrag/Währung weichen ab (', 'club-manager' ) . ( $p['amount']['value'] ?? '?' ) . ' ' . ( $p['amount']['currency'] ?? '' ) . ' statt ' . number_format( (float) $booking->total_price, 2, '.', '' ) . ')', 'ref' => $pid ];
             return [ 'state' => 'paid', 'ref' => $pid ];
         }
         if ( in_array( $st, [ 'canceled', 'expired', 'failed' ], true ) ) return [ 'state' => 'failed', 'note' => 'Status ' . $st ];
@@ -83,18 +83,18 @@ class TB_Mollie {
         [ $code, $j ] = $r;
         if ( $code !== 200 ) return self::err( $code, $j );
         $names = array_map( fn( $m ) => $m['description'] ?? $m['id'], (array) ( $j['_embedded']['methods'] ?? [] ) );
-        return '✓ Verbunden – ' . ( self::test_mode() ? 'TESTMODUS (es werden keine echten Zahlungen eingezogen)' : 'Live-Modus' ) . '. Aktive Zahlarten: ' . ( $names ? implode( ', ', $names ) : 'keine – bitte im Mollie-Dashboard Zahlarten aktivieren' ) . '.';
+        return '✓ Verbunden – ' . ( self::test_mode() ? __( 'TESTMODUS (es werden keine echten Zahlungen eingezogen)', 'club-manager' ) : 'Live-Modus' ) . '. Aktive Zahlarten: ' . ( $names ? implode( ', ', $names ) : __( 'keine – bitte im Mollie-Dashboard Zahlarten aktivieren', 'club-manager' ) ) . '.';
     }
 
     /** Mollie sendet nur die Zahlungs-ID (id=tr_…). Gibt [ HTTP-Status, Text ] zurück. */
     public static function webhook( $payload, array $headers ) {
         parse_str( $payload, $f );
         $id = preg_replace( '/[^A-Za-z0-9_]/', '', (string) ( $f['id'] ?? '' ) );
-        if ( $id === '' ) return [ 400, 'ungültig' ];
+        if ( $id === '' ) return [ 400, __( 'ungültig', 'club-manager' ) ];
         $bid = TB_Payments::booking_by_ref( 'mollie:' . $id );
         if ( ! $bid ) return [ 200, 'unbekannt' ];   // Mollie wiederholt nur bei Fehlern, daher 200
         $state = TB_Payments::finalize( (int) $bid );
-        if ( $state === 'failed' ) TB_Payments::release( (int) $bid, 'Mollie: Zahlung nicht abgeschlossen' );
+        if ( $state === 'failed' ) TB_Payments::release( (int) $bid, __( 'Mollie: Zahlung nicht abgeschlossen', 'club-manager' ) );
         return [ 200, 'ok' ];
     }
 }

@@ -58,7 +58,7 @@ class TB_iCal {
             if ( ! $expected || ! hash_equals( $expected, $submitted ) ) {
                 status_header(403);
                 header('Content-Type: text/plain; charset=UTF-8');
-                echo 'Zugriff verweigert. Token fehlt oder ungültig.';
+                echo __( 'Zugriff verweigert. Token fehlt oder ungültig.', 'club-manager' );
                 exit;
             }
         }
@@ -82,7 +82,7 @@ class TB_iCal {
         header('Content-Disposition: inline; filename="' . $filename . '"');
         header('Cache-Control: no-cache, must-revalidate');
         header('Expires: 0');
-        header('X-WR-CALNAME: ' . ( $court ? $court->name : get_bloginfo('name') . ' – Alle Plätze' ));
+        header('X-WR-CALNAME: ' . ( $court ? $court->name : get_bloginfo('name') . __( ' – Alle Plätze', 'club-manager' ) ));
 
         echo $this->build_ical( $bookings, $court );
         exit;

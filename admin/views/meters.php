@@ -489,6 +489,14 @@ automation:
             <p><label><?php _e('Modell','club-manager'); ?> <select name="ocr_model"><?php foreach ( TB_Meter_Reader::MODELS as $k => $l ): ?><option value="<?php echo esc_attr($k); ?>" <?php selected( TB_Meter_Reader::model(), $k ); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label></p>
         </div>
 
+        <div class="tb-ocr-prov" data-prov="openai" style="border-left:3px solid #2271b1;padding:2px 0 2px 12px;margin:10px 0">
+            <p class="description"><?php _e('Für Vereine, die keine Daten an Cloud-Dienste senden wollen: ein eigener Server mit OpenAI-kompatibler Schnittstelle, z. B. Ollama (Adresse meist http://server:11434/v1) mit einem Modell mit Bilderkennung (z. B. qwen2.5vl oder minicpm-v). Die Auswertung läuft ohne Grafikkarte langsam (Minuten pro Beleg), nichts verlässt dabei den Verein. Der Server muss vom Webserver aus erreichbar sein. PDF-Dateien werden – falls Imagick vorhanden ist – seitenweise in Bilder umgewandelt.','club-manager'); ?></p>
+            <p><label><?php _e('Adresse','club-manager'); ?> <input type="url" name="ocr_openai_url" class="regular-text" placeholder="http://192.168.1.50:11434/v1" value="<?php echo esc_attr( TB_Meter_Reader::openai_url() ); ?>"></label>
+               &nbsp; <label><?php _e('Modell','club-manager'); ?> <input type="text" name="ocr_openai_model" style="width:200px" placeholder="qwen2.5vl:7b" value="<?php echo esc_attr( TB_Meter_Reader::openai_model() ); ?>"></label></p>
+            <p><label><?php _e('Zugangsschlüssel (optional)','club-manager'); ?> <input type="password" name="ocr_openai_key" class="regular-text" autocomplete="new-password" placeholder="<?php echo TB_Meter_Reader::openai_key() !== '' ? esc_attr__('gespeichert – leer lassen, um ihn zu behalten','club-manager') : ''; ?>"></label>
+                <?php if ( TB_Meter_Reader::openai_key() !== '' ): ?><label style="margin-left:12px"><input type="checkbox" name="ocr_openai_key_remove" value="1"> <?php _e('Schlüssel entfernen','club-manager'); ?></label><?php endif; ?></p>
+        </div>
+
         <p><label><?php _e('Tageslimit','club-manager'); ?> <input type="number" name="ocr_limit" min="1" max="2000" style="width:80px" value="<?php echo TB_Meter_Reader::daily_limit(); ?>"> <?php _e('Fotos','club-manager'); ?></label>
             <span class="description"> (<?php printf( esc_html__('heute genutzt: %d','club-manager'), TB_Meter_Reader::used_today() ); ?>)</span></p>
         <?php submit_button( __('Speichern','club-manager'), 'primary', 'submit', false ); ?>

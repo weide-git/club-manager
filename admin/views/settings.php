@@ -388,6 +388,19 @@
             </select></td></tr>
     </table>
 
+    <h2 data-tbtab="technik">🌐 <?php _e('Sprache', 'club-manager'); ?></h2>
+    <table class="form-table">
+        <tr><th><?php _e('Sprache von Formularen, Kalender und E-Mails','club-manager'); ?></th>
+            <td><input type="hidden" name="public_lang_present" value="1">
+                <?php $pl = $settings['public_lang'] ?? 'auto'; ?>
+                <select name="public_lang">
+                    <option value="auto" <?php selected( $pl, 'auto' ); ?>><?php _e('Automatisch (Sprache der Website / des Besuchers)','club-manager'); ?></option>
+                    <option value="de" <?php selected( $pl, 'de' ); ?>>Deutsch</option>
+                    <option value="en" <?php selected( $pl, 'en' ); ?>>English</option>
+                </select>
+                <p class="description"><?php _e('Betrifft Beitrittsformular, Buchungskalender, öffentlicher Kalender, Veranstaltungs-/Dienstplan-Seiten und die E-Mails an Gäste und Mitglieder. Verwaltung und Handbuch bleiben deutsch. Mit Mehrsprachigkeits-Plugins (Polylang, WPML, TranslatePress) wählt „Automatisch“ die Sprache je Besucher.','club-manager'); ?></p></td></tr>
+    </table>
+
     <!-- ── Shortcodes ────────────────────────────────────── -->
     <h2 data-tbtab="technik">🔄 <?php _e('Updates über GitHub', 'club-manager'); ?></h2>
     <table class="form-table">

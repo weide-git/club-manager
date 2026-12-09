@@ -17,6 +17,7 @@ class TB_Meter_Reader {
     const PROVIDERS = [
         'gemini'    => 'Google Gemini – kostenloser Tarif möglich',
         'anthropic' => 'Claude (Anthropic) – geringe Kosten pro Foto',
+        'openai'    => 'Eigener Server (OpenAI-kompatibel, z. B. Ollama) – Daten bleiben im Haus',
     ];
     const API_URL        = 'https://api.anthropic.com/v1/messages';
     const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -36,21 +37,34 @@ class TB_Meter_Reader {
     // ── Einstellungen (Standard AUS) ──────────────────────────────────
 
     /** Gewählter Anbieter. Ohne gespeicherte Wahl: Claude, falls (aus älteren Versionen) schon ein Anthropic-Schlüssel da ist, sonst Gemini. */
+    private static $prov_override = null;
     public static function provider() {
+        if ( self::$prov_override && isset( self::PROVIDERS[ self::$prov_override ] ) ) return self::$prov_override;
         $p = (string) TB_Database::get_setting( 'meters_ocr_provider', '' );
         if ( isset( self::PROVIDERS[ $p ] ) ) return $p;
         return self::anthropic_key() !== '' ? 'anthropic' : 'gemini';
     }
-    public static function provider_label( $p = null ) { $p = $p ?: self::provider(); return $p === 'gemini' ? 'Google Gemini' : 'Claude (Anthropic)'; }
+    public static function provider_label( $p = null ) { $p = $p ?: self::provider(); return $p === 'gemini' ? 'Google Gemini' : ( $p === 'openai' ? 'Eigener Server (' . self::openai_model() . ')' : 'Claude (Anthropic)' ); }
 
     public static function anthropic_key() { return trim( (string) TB_Database::get_setting( 'meters_ocr_api_key', '' ) ); }
     public static function gemini_key()    { return trim( (string) TB_Database::get_setting( 'meters_ocr_gemini_key', '' ) ); }
     /** Schlüssel des gewählten Anbieters. */
-    public static function api_key( $p = null ) { return ( $p ?: self::provider() ) === 'gemini' ? self::gemini_key() : self::anthropic_key(); }
+    public static function api_key( $p = null ) {
+        $p = $p ?: self::provider();
+        if ( $p === 'openai' ) return ( self::openai_url() !== '' && self::openai_model() !== '' ) ? self::openai_url() : '';   // eigener Server: Adresse + Modell genügen, Schlüssel ist optional
+        return $p === 'gemini' ? self::gemini_key() : self::anthropic_key();
+    }
+    public static function openai_url()   { $u = trim( (string) TB_Database::get_setting( 'meters_ocr_openai_url', '' ) ); return preg_match( '#^https?://[^\s]+$#i', $u ) ? rtrim( $u, '/' ) : ''; }
+    public static function openai_model() { $m = trim( (string) TB_Database::get_setting( 'meters_ocr_openai_model', '' ) ); return preg_match( '/^[A-Za-z0-9._:\/\-]{1,100}$/', $m ) ? $m : ''; }
+    public static function openai_key()   { return trim( (string) TB_Database::get_setting( 'meters_ocr_openai_key', '' ) ); }
+    /** Läuft die Auswertung bei einem Dienst in den USA/Cloud (true) oder auf dem eigenen Server (false)? */
+    public static function is_cloud( $p = null ) { return ( $p ?: self::provider() ) !== 'openai'; }
 
     public static function switched_on()  { return TB_Database::get_setting( 'meters_ocr_enabled', '0' ) === '1'; }
     /** KI-Zugang eingerichtet (unabhängig vom Modul Zählerstände) – z. B. für die Rechnungsauslesung im Inventar. */
     public static function ai_ready()     { return self::switched_on() && self::api_key() !== ''; }
+    /** Wie ai_ready(), aber für einen bestimmten Anbieter (z. B. eigener Anbieter für das Kassenbuch); null = der allgemeine. */
+    public static function ai_ready_for( $p = null ) { return self::switched_on() && self::api_key( $p ?: self::provider() ) !== ''; }
 
     /** Für andere Auswertungen (z. B. Rechnungen): eigener Systemtext und größere Antwortlänge für einen Aufruf. */
     private static $sys_override = null; private static $max_override = null;
@@ -59,7 +73,27 @@ class TB_Meter_Reader {
      * Ein Dokument (PDF, JPEG, PNG, WebP) mit eigenem Auftrag auswerten lassen – derselbe KI-Zugang und dasselbe
      * Tageslimit wie bei den Zählerständen. Gibt den Antworttext oder WP_Error zurück.
      */
-    public static function ask_document( $path, $prompt, $system, $max_tokens = 4096 ) {
+    public static function ask_document( $path, $prompt, $system, $max_tokens = 4096, $provider = null ) {
+        self::$prov_override = $provider;
+        try { return self::ask_document_inner( $path, $prompt, $system, $max_tokens ); } finally { self::$prov_override = null; }
+    }
+
+    /** Nur Text (ohne Datei) auswerten lassen, z. B. Buchungsvorschläge. Gleicher Zugang und gleiches Tageslimit. */
+    public static function ask_text( $prompt, $system, $max_tokens = 1024, $provider = null ) {
+        self::$prov_override = $provider;
+        try {
+            if ( ! self::ai_ready() ) return new WP_Error( 'off', 'Die KI-Auslesung ist nicht eingerichtet (Zählerstände → Einstellungen & Fotos: KI-Anbieter und Schlüssel).' );
+            $key = 'tb_ocr_count_' . current_time( 'Ymd' );
+            if ( (int) get_option( $key, 0 ) >= self::daily_limit() ) return new WP_Error( 'limit', 'Das Tageslimit für KI-Auswertungen ist erreicht. Morgen geht es wieder.' );
+            update_option( $key, (int) get_option( $key, 0 ) + 1, false );
+            self::$sys_override = $system; self::$max_override = (int) $max_tokens;
+            $r = self::call( null, $prompt, 'doc' );
+            self::$sys_override = null; self::$max_override = null;
+            return $r;
+        } finally { self::$prov_override = null; }
+    }
+
+    private static function ask_document_inner( $path, $prompt, $system, $max_tokens = 4096 ) {
         if ( ! self::ai_ready() ) return new WP_Error( 'off', 'Die KI-Auslesung ist nicht eingerichtet (Zählerstände → Einstellungen & Fotos: KI-Anbieter und Schlüssel).' );
         $key = 'tb_ocr_count_' . current_time( 'Ymd' );
         if ( (int) get_option( $key, 0 ) >= self::daily_limit() ) return new WP_Error( 'limit', 'Das Tageslimit für KI-Auswertungen ist erreicht. Morgen geht es wieder.' );
@@ -135,6 +169,7 @@ class TB_Meter_Reader {
     /** Anzeigename des aktuell genutzten Modells. */
     public static function current_model_label() {
         if ( self::provider() === 'gemini' ) { $m = self::gemini_model(); return self::GEMINI_MODELS[ $m ] ?? $m; }
+        if ( self::provider() === 'openai' ) return self::openai_model();
         return self::MODELS[ self::model() ];
     }
     public static function daily_limit()  { return max( 1, min( 2000, (int) TB_Database::get_setting( 'meters_ocr_daily_limit', 100 ) ) ); }
@@ -208,9 +243,59 @@ class TB_Meter_Reader {
      * Gibt den Antworttext oder WP_Error zurück.
      */
     private static function call( $img, $prompt, $purpose = 'read' ) {
-        return self::provider() === 'gemini'
-            ? self::call_gemini( $img, $prompt, $purpose )
-            : self::call_anthropic( $img, $prompt, $purpose === 'test' ? 40 : 300 );
+        $p = self::provider();
+        if ( $p === 'gemini' ) return self::call_gemini( $img, $prompt, $purpose );
+        if ( $p === 'openai' ) return self::call_openai( $img, $prompt, $purpose );
+        return self::call_anthropic( $img, $prompt, $purpose === 'test' ? 40 : 300 );
+    }
+
+    /** PDF → Bilder (erste Seiten) für Anbieter ohne PDF-Eingabe. Braucht die PHP-Erweiterung Imagick mit Ghostscript. */
+    private static function pdf_to_images( $b64, $max_pages = 3 ) {
+        if ( ! class_exists( 'Imagick' ) ) return new WP_Error( 'pdf', 'Dieser Anbieter liest keine PDF-Dateien direkt und auf dem Server ist Imagick nicht verfügbar. Bitte ein Foto oder einen Screenshot der Seite hochladen.' );
+        try {
+            $out = []; $raw = base64_decode( $b64 );
+            for ( $i = 0; $i < $max_pages; $i++ ) {
+                $im = new Imagick(); $im->setResolution( 150, 150 );
+                try { $im->readImageBlob( $raw, 'doc.pdf[' . $i . ']' ); } catch ( Exception $e ) { if ( $i === 0 ) throw $e; break; }
+                $im->setImageFormat( 'jpeg' ); $im->setImageCompressionQuality( 85 ); $im->setImageBackgroundColor( 'white' );
+                $im = $im->mergeImageLayers( Imagick::LAYERMETHOD_FLATTEN );
+                $out[] = [ base64_encode( $im->getImageBlob() ), 'image/jpeg' ]; $im->clear();
+            }
+            return $out ?: new WP_Error( 'pdf', 'Die PDF konnte nicht in Bilder umgewandelt werden.' );
+        } catch ( Exception $e ) { return new WP_Error( 'pdf', 'Die PDF konnte nicht in Bilder umgewandelt werden (Ghostscript fehlt?). Bitte ein Foto hochladen.' ); }
+    }
+
+    /** Eigener Server mit OpenAI-kompatibler Schnittstelle (Ollama, LM Studio, vLLM …): POST {Adresse}/chat/completions. */
+    private static function call_openai( $img, $prompt, $purpose = 'read' ) {
+        $url = self::openai_url(); $model = self::openai_model();
+        if ( $url === '' || $model === '' ) return new WP_Error( 'off', 'Eigener Server: Adresse und Modell fehlen.' );
+        $content = [];
+        if ( $img ) {
+            $imgs = $img[1] === 'application/pdf' ? self::pdf_to_images( $img[0] ) : [ $img ];
+            if ( is_wp_error( $imgs ) ) return $imgs;
+            foreach ( $imgs as $im ) $content[] = [ 'type' => 'image_url', 'image_url' => [ 'url' => 'data:' . $im[1] . ';base64,' . $im[0] ] ];
+        }
+        $content[] = [ 'type' => 'text', 'text' => $prompt ];
+        $body = [ 'model' => $model, 'temperature' => 0, 'max_tokens' => self::$max_override ?: ( $purpose === 'test' ? 40 : 600 ),
+                  'messages' => [ [ 'role' => 'system', 'content' => self::$sys_override ?: self::SYSTEM ], [ 'role' => 'user', 'content' => $content ] ] ];
+        $headers = [ 'content-type' => 'application/json' ];
+        if ( self::openai_key() !== '' ) $headers['authorization'] = 'Bearer ' . self::openai_key();
+        if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 330 );
+        $t0 = microtime( true );
+        $res = wp_remote_post( $url . '/chat/completions', [ 'timeout' => 300, 'headers' => $headers, 'body' => wp_json_encode( $body ) ] );
+        $ms = (int) round( ( microtime( true ) - $t0 ) * 1000 );
+        if ( is_wp_error( $res ) ) {
+            self::remember_call( 'openai', [ [ 'model' => $model, 'code' => 0, 'ms' => $ms, 'msg' => substr( $res->get_error_message(), 0, 200 ) ] ] );
+            return new WP_Error( 'net', 'Der eigene KI-Server ist nicht erreichbar (' . $res->get_error_message() . ').' );
+        }
+        $code = (int) wp_remote_retrieve_response_code( $res );
+        $json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+        $emsg = is_array( $json['error'] ?? null ) ? (string) ( $json['error']['message'] ?? '' ) : (string) ( $json['error'] ?? '' );
+        self::remember_call( 'openai', [ [ 'model' => $model, 'code' => $code, 'ms' => $ms, 'msg' => substr( wp_strip_all_tags( $emsg !== '' ? $emsg : ( $code === 200 ? 'OK' : '' ) ), 0, 200 ) ] ] );
+        if ( $code !== 200 ) return new WP_Error( 'api_' . $code, 'Fehler vom eigenen KI-Server (HTTP ' . $code . ( $emsg !== '' ? ': ' . substr( wp_strip_all_tags( $emsg ), 0, 160 ) : '' ) . '). Stimmen Adresse, Modellname und – bei Bildern – ist es ein Modell mit Bilderkennung?' );
+        $text = (string) ( $json['choices'][0]['message']['content'] ?? '' );
+        if ( trim( $text ) === '' ) return new WP_Error( 'empty', 'Der eigene KI-Server hat keine auswertbare Antwort geliefert.' );
+        return $text;
     }
 
     /** Claude-API (Anthropic Messages). */

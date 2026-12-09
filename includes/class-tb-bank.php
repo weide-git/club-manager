@@ -34,6 +34,7 @@ class TB_Bank {
 
     public static function init() {
         add_action( 'admin_post_tb_bank',        [ __CLASS__, 'handle' ] );
+        TB_Bank_AI::init();
         add_action( 'admin_post_tb_bank_export', [ __CLASS__, 'export_csv' ] );
         add_action( 'admin_post_tb_audit',       [ __CLASS__, 'handle_audit' ] );
         add_action( 'admin_post_tb_audit_print', [ __CLASS__, 'audit_print' ] );
@@ -120,6 +121,9 @@ class TB_Bank {
     /** Optionale Sperre: Beiträge und Arbeitsstunden festgeschriebener Jahre nicht mehr ändern (Einstellung lock_fees_closed_years, Standard aus). */
     public static function fees_locked( $year_or_date ) { return (bool) TB_Database::get_setting( 'lock_fees_closed_years', 0 ) && self::is_locked( $year_or_date ); }
     public static function fees_locked_msg( $year_or_date ) { return 'Das Jahr ' . (int) substr( (string) $year_or_date, 0, 4 ) . ' ist festgeschrieben. Beiträge und Arbeitsstunden dieses Jahres können nicht mehr geändert werden.'; }
+    public static function locked_message( $d ) { return self::locked_msg( $d ); }
+    /** Für die KI-Belegerkennung: Buchung anlegen, ID oder 0. */
+    public static function insert_manual( array $r ) { global $wpdb; return self::insert_tx( $r, sha1( 'manual|' . wp_generate_password( 24, false ) ) ) ? (int) $wpdb->insert_id : 0; }
     private static function locked_msg( $d ) { return 'Das Jahr ' . (int) substr( (string) $d, 0, 4 ) . ' ist festgeschrieben. Korrekturen bitte als neue Buchung im laufenden Jahr erfassen (Kassenbuch → Korrekturbuchung).'; }
 
     /** Jahr festschreiben. Gibt true oder Fehlertext zurück. */
@@ -518,6 +522,7 @@ class TB_Bank {
         $ctx = self::context(); $auto = 0; $auto_on = self::auto_book();
         foreach ( $rows as $tx ) {
             $sug = self::suggest( $tx, $ctx );
+            if ( empty( $sug['label'] ) && class_exists( 'TB_Bank_AI' ) ) $sug = TB_Bank_AI::enrich( $tx, (array) $sug );   // optional: KI-Vorschlag (nie „sicher“)
             $wpdb->update( self::t( 'tb_bank_tx' ), [ 'suggestion' => $sug ? wp_json_encode( $sug, JSON_UNESCAPED_UNICODE ) : null ], [ 'id' => $tx->id ] );
             if ( $auto_on && ( $sug['conf'] ?? '' ) === 'sure' && ! is_wp_error( self::apply( $tx, $sug ) ) ) {
                 $auto++;

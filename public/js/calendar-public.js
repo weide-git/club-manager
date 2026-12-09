@@ -64,11 +64,11 @@
             fetch(TB_CAL.ajax_url + '?' + params.toString())
                 .then(function (r) { return r.json(); })
                 .then(function (data) { successCallback(Array.isArray(data) ? data : []); })
-                .catch(function () { failureCallback(new Error('Termine konnten nicht geladen werden.')); });
+                .catch(function () { failureCallback(new Error(TB_CAL.i18n.load_error)); });
         }
 
         calendar = new FullCalendar.Calendar(calEl, {
-            locale:        'de',
+            locale:        TB_CAL.fc_locale || 'de',
             initialView:   cfg.view,
             height:        cfg.height,
             firstDay:      1,
@@ -87,11 +87,11 @@
             displayEventTime: false,
             eventDisplay: 'block',
             buttonText: {
-                today: 'Heute',
-                month: 'Monat',
-                week:  'Woche',
-                day:   'Tag',
-                list:  'Liste',
+                today: TB_CAL.i18n.today,
+                month: TB_CAL.i18n.month,
+                week:  TB_CAL.i18n.week,
+                day:   TB_CAL.i18n.day,
+                list:  TB_CAL.i18n.list,
             },
             events: fetchEvents,
 
@@ -99,14 +99,14 @@
                 info.jsEvent.preventDefault();
                 info.jsEvent.stopPropagation();
                 const ev    = info.event;
-                const start = ev.start ? ev.start.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-                const end   = ev.end ? ev.end.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-                let html = '<strong>' + ev.title + '</strong><br>📅 ' + start + ' – ' + end + ' Uhr';
+                const start = ev.start ? ev.start.toLocaleString(TB_CAL.locale, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                const end   = ev.end ? ev.end.toLocaleTimeString(TB_CAL.locale, { hour: '2-digit', minute: '2-digit' }) : '';
+                let html = '<strong>' + ev.title + '</strong><br>📅 ' + TB_CAL.i18n.time_range.replace('%1$s', start).replace('%2$s', end);
                 if (ev.extendedProps.description) {
                     html += '<br><small>' + ev.extendedProps.description + '</small>';
                 }
                 if (ev.extendedProps.link) {
-                    html += '<br><a href="' + ev.extendedProps.link + '" target="_blank" rel="noopener noreferrer" style="color:#93c5fd">🔗 Mehr Infos</a>';
+                    html += '<br><a href="' + ev.extendedProps.link + '" target="_blank" rel="noopener noreferrer" style="color:#93c5fd">🔗 ' + TB_CAL.i18n.more_info + '</a>';
                 }
                 showTooltip(info.jsEvent, html, !!ev.extendedProps.link);
                 setTimeout(hideTooltip, ev.extendedProps.link ? 8000 : 4000);
@@ -114,9 +114,9 @@
 
             eventMouseEnter: function (info) {
                 const ev    = info.event;
-                const start = ev.start ? ev.start.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-                const end   = ev.end ? ev.end.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-                showTooltip(info.jsEvent, '<strong>' + ev.title + '</strong><br>🕐 ' + start + ' – ' + end + ' Uhr');
+                const start = ev.start ? ev.start.toLocaleTimeString(TB_CAL.locale, { hour: '2-digit', minute: '2-digit' }) : '';
+                const end   = ev.end ? ev.end.toLocaleTimeString(TB_CAL.locale, { hour: '2-digit', minute: '2-digit' }) : '';
+                showTooltip(info.jsEvent, '<strong>' + ev.title + '</strong><br>🕐 ' + TB_CAL.i18n.time_range.replace('%1$s', start).replace('%2$s', end));
             },
             eventMouseLeave: function () {
                 if (!tooltipSticky) hideTooltip();

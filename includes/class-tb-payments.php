@@ -77,12 +77,12 @@ class TB_Payments {
     /** Gibt die Adresse der Bezahlseite zurück oder WP_Error. Setzt die Referenz in der Buchung. */
     public static function start( $booking_id, $provider ) {
         $b = TB_Booking::get( $booking_id );
-        if ( ! $b || $b->status !== 'pending' ) return new WP_Error( 'state', 'Diese Buchung kann nicht mehr bezahlt werden.' );
-        if ( self::cents( $b ) < 1 ) return new WP_Error( 'amount', 'Für diese Buchung ist keine Zahlung nötig.' );
-        if ( ! in_array( $provider, self::enabled_providers(), true ) ) return new WP_Error( 'provider', 'Diese Zahlungsart ist nicht verfügbar.' );
+        if ( ! $b || $b->status !== 'pending' ) return new WP_Error( 'state', __( 'Diese Buchung kann nicht mehr bezahlt werden.', 'club-manager' ) );
+        if ( self::cents( $b ) < 1 ) return new WP_Error( 'amount', __( 'Für diese Buchung ist keine Zahlung nötig.', 'club-manager' ) );
+        if ( ! in_array( $provider, self::enabled_providers(), true ) ) return new WP_Error( 'provider', __( 'Diese Zahlungsart ist nicht verfügbar.', 'club-manager' ) );
         $k = self::klass( $provider );
         $r = $k::create( $b );
-        if ( is_wp_error( $r ) ) { error_log( '[Club Manager] Zahlung (' . $provider . ') Buchung #' . $b->id . ': ' . $r->get_error_message() ); return $r; }
+        if ( is_wp_error( $r ) ) { error_log( '[Club Manager] Zahlung (' . $provider . __( ') Buchung #', 'club-manager' ) . $b->id . ': ' . $r->get_error_message() ); return $r; }
         return $r;
     }
 
@@ -96,7 +96,7 @@ class TB_Payments {
     public static function release( $booking_id, $reason = '' ) {
         global $wpdb;
         $n = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}tb_bookings SET status = 'cancelled', cancelled_at = %s WHERE id = %d AND status = 'pending' AND payment_status = 'unpaid'", current_time( 'mysql' ), $booking_id ) );
-        if ( $n && $reason ) TB_Audit::log( 'update', 'booking', (int) $booking_id, 'Buchung freigegeben', [ 'Grund' => $reason ] );
+        if ( $n && $reason ) TB_Audit::log( 'update', 'booking', (int) $booking_id, __( 'Buchung freigegeben', 'club-manager' ), [ 'Grund' => $reason ] );
         if ( $n ) { delete_transient( 'tb_pay_ret_' . (int) $booking_id ); TB_Waitlist::process_soon(); }
         return $n > 0;
     }
@@ -110,7 +110,7 @@ class TB_Payments {
         $cut = date( 'Y-m-d H:i:s', $now - self::hold_minutes() * 60 );
         $cut_proc = date( 'Y-m-d H:i:s', $now - 5 * DAY_IN_SECONDS );
         $ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $t WHERE status = 'pending' AND payment_status = 'unpaid' AND $refs AND ( ( COALESCE(stripe_payment_intent,'') NOT LIKE 'processing%%' AND created_at < %s ) OR ( stripe_payment_intent LIKE 'processing%%' AND created_at < %s ) )", $cut, $cut_proc ) );
-        foreach ( $ids as $id ) self::release( (int) $id, 'Zahlung nicht innerhalb von ' . self::hold_minutes() . ' Minuten abgeschlossen' );
+        foreach ( $ids as $id ) self::release( (int) $id, __( 'Zahlung nicht innerhalb von ', 'club-manager' ) . self::hold_minutes() . ' Minuten abgeschlossen' );
         return count( $ids );
     }
 
@@ -137,21 +137,21 @@ class TB_Payments {
         $k = self::klass( $provider );
         if ( ! $k || ! class_exists( $k ) || ! $k::configured() ) return 'error';
         $v = $k::verify( $b, $ctx );
-        if ( is_wp_error( $v ) ) { error_log( '[Club Manager] Zahlungsprüfung (' . $provider . ') Buchung #' . $b->id . ': ' . $v->get_error_message() ); return 'error'; }
+        if ( is_wp_error( $v ) ) { error_log( __( '[Club Manager] Zahlungsprüfung (', 'club-manager' ) . $provider . __( ') Buchung #', 'club-manager' ) . $b->id . ': ' . $v->get_error_message() ); return 'error'; }
         if ( $v['state'] === 'pending' ) {
             if ( ! empty( $v['processing'] ) ) $wpdb->update( $wpdb->prefix . 'tb_bookings', [ 'stripe_payment_intent' => 'processing:' . $provider ], [ 'id' => $b->id ] );
             return 'pending';
         }
         if ( $v['state'] === 'mismatch' ) {
             // Auffälligkeit (z. B. abweichender Betrag): Platz bleibt vorgemerkt, der Verein prüft – nur einmal benachrichtigen
-            error_log( '[Club Manager] Zahlung (' . $provider . ') Buchung #' . $b->id . ': ' . ( $v['note'] ?? '' ) );
+            error_log( '[Club Manager] Zahlung (' . $provider . __( ') Buchung #', 'club-manager' ) . $b->id . ': ' . ( $v['note'] ?? '' ) );
             if ( ! get_transient( 'tb_pay_mm_' . $b->id ) ) {
                 set_transient( 'tb_pay_mm_' . $b->id, 1, DAY_IN_SECONDS );
-                self::notify_admin( 'Zahlung bitte prüfen', sprintf( "Zur Buchung #%d (%s) ist bei %s eine Zahlung eingegangen, die nicht automatisch bestätigt werden konnte:\n%s\nReferenz: %s\nDie Buchung bleibt vorgemerkt. Bitte im Zahlungsdienst prüfen und die Buchung bei Bedarf von Hand bestätigen oder erstatten.", $b->id, self::description( $b ), self::label( $provider ), $v['note'] ?? '', $v['ref'] ?? '' ) );
+                self::notify_admin( __( 'Zahlung bitte prüfen', 'club-manager' ), sprintf( __( "Zur Buchung #%d (%s) ist bei %s eine Zahlung eingegangen, die nicht automatisch bestätigt werden konnte:\n%s\nReferenz: %s\nDie Buchung bleibt vorgemerkt. Bitte im Zahlungsdienst prüfen und die Buchung bei Bedarf von Hand bestätigen oder erstatten.", 'club-manager' ), $b->id, self::description( $b ), self::label( $provider ), $v['note'] ?? '', $v['ref'] ?? '' ) );
             }
             return 'mismatch';
         }
-        if ( $v['state'] === 'failed' ) { if ( ! empty( $v['note'] ) ) error_log( '[Club Manager] Zahlung (' . $provider . ') Buchung #' . $b->id . ': ' . $v['note'] ); return 'failed'; }
+        if ( $v['state'] === 'failed' ) { if ( ! empty( $v['note'] ) ) error_log( '[Club Manager] Zahlung (' . $provider . __( ') Buchung #', 'club-manager' ) . $b->id . ': ' . $v['note'] ); return 'failed'; }
         return self::mark_paid( $b, $provider, $v );
     }
 
@@ -163,8 +163,8 @@ class TB_Payments {
                 $wpdb->update( $t, [ 'status' => 'pending', 'cancelled_at' => null ], [ 'id' => $b->id ] );
             } else {
                 $wpdb->update( $t, [ 'payment_status' => 'paid', 'stripe_payment_intent' => $v['ref'] ?? '' ], [ 'id' => $b->id ] );
-                self::notify_admin( 'Zahlung für bereits vergebenen Platz', sprintf( "Für die Buchung #%d (%s) ist eine Zahlung per %s eingegangen (%s), der Platz wurde inzwischen aber anderweitig vergeben.\nBitte den Betrag erstatten oder mit dem Mitglied klären.\nReferenz: %s", $b->id, self::description( $b ), self::label( $provider ), number_format( (float) $b->total_price, 2, ',', '.' ) . ' €', $v['ref'] ?? '' ) );
-                TB_Audit::log( 'update', 'booking', (int) $b->id, 'Zahlung für vergebenen Platz', [ 'Anbieter' => self::label( $provider ), 'Referenz' => $v['ref'] ?? '' ] );
+                self::notify_admin( __( 'Zahlung für bereits vergebenen Platz', 'club-manager' ), sprintf( __( "Für die Buchung #%d (%s) ist eine Zahlung per %s eingegangen (%s), der Platz wurde inzwischen aber anderweitig vergeben.\nBitte den Betrag erstatten oder mit dem Mitglied klären.\nReferenz: %s", 'club-manager' ), $b->id, self::description( $b ), self::label( $provider ), number_format( (float) $b->total_price, 2, ',', '.' ) . ' €', $v['ref'] ?? '' ) );
+                TB_Audit::log( 'update', 'booking', (int) $b->id, __( 'Zahlung für vergebenen Platz', 'club-manager' ), [ 'Anbieter' => self::label( $provider ), 'Referenz' => $v['ref'] ?? '' ] );
                 return 'conflict';
             }
         }
@@ -240,10 +240,10 @@ class TB_Payments {
         $rl = TB_Security::check_rate_limit( 'start_payment', 20, 600 );
         if ( is_wp_error( $rl ) ) wp_send_json_error( [ 'message' => $rl->get_error_message() ] );
         $id = absint( $_POST['booking_id'] ?? 0 ); $b = TB_Booking::get( $id );
-        if ( ! $b || ! hash_equals( (string) $b->token, (string) ( $_POST['token'] ?? '' ) ) ) wp_send_json_error( [ 'message' => 'Buchung nicht gefunden.' ] );
+        if ( ! $b || ! hash_equals( (string) $b->token, (string) ( $_POST['token'] ?? '' ) ) ) wp_send_json_error( [ 'message' => __( 'Buchung nicht gefunden.', 'club-manager' ) ] );
         if ( ! empty( $_POST['cancel'] ) ) { self::release( $id, 'Zahlungsauswahl abgebrochen' ); wp_send_json_success( [ 'cancelled' => true ] ); }
         $r = self::start( $id, sanitize_key( $_POST['provider'] ?? '' ) );
-        if ( is_wp_error( $r ) ) { self::release( $id, 'Zahlung konnte nicht gestartet werden' ); wp_send_json_error( [ 'message' => 'Die Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart.' ] ); }
+        if ( is_wp_error( $r ) ) { self::release( $id, __( 'Zahlung konnte nicht gestartet werden', 'club-manager' ) ); wp_send_json_error( [ 'message' => __( 'Die Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart.', 'club-manager' ) ] ); }
         wp_send_json_success( [ 'checkout_url' => $r ] );
     }
 
@@ -254,7 +254,7 @@ class TB_Payments {
         if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( [ 'message' => 'Keine Berechtigung' ] );
         $p = sanitize_key( $_POST['provider'] ?? '' ); $k = self::klass( $p );
         if ( ! $k || ! class_exists( $k ) ) wp_send_json_error( [ 'message' => 'Unbekannter Anbieter' ] );
-        if ( ! $k::configured() ) wp_send_json_error( [ 'message' => 'Zugangsdaten fehlen – bitte zuerst eintragen und speichern.' ] );
+        if ( ! $k::configured() ) wp_send_json_error( [ 'message' => __( 'Zugangsdaten fehlen – bitte zuerst eintragen und speichern.', 'club-manager' ) ] );
         $r = $k::test();
         is_wp_error( $r ) ? wp_send_json_error( [ 'message' => $r->get_error_message() ] ) : wp_send_json_success( [ 'message' => $r ] );
     }
@@ -264,13 +264,13 @@ class TB_Payments {
     public static function overlay() {
         $r = sanitize_key( $_GET['tb_pay'] ?? '' );
         $m = [
-            'ok'       => [ '✅', 'Zahlung erhalten', 'Deine Buchung ist bestätigt. Die Bestätigung kommt per E-Mail.', '#2e7d32' ],
-            'pending'  => [ '⏳', 'Zahlung wird geprüft', 'Deine Zahlung ist noch nicht endgültig bestätigt. Sobald sie eingegangen ist, bekommst du eine E-Mail. Der Platz ist bis dahin vorgemerkt.', '#b26a00' ],
-            'failed'   => [ '⚠️', 'Zahlung nicht abgeschlossen', 'Deine Buchung wurde nicht bestätigt. Bitte versuche es noch einmal.', '#b32d2e' ],
-            'cancelled'=> [ 'ℹ️', 'Zahlung abgebrochen', 'Der Platz wurde wieder freigegeben. Du kannst jederzeit neu buchen.', '#2271b1' ],
-            'conflict' => [ '⚠️', 'Platz inzwischen vergeben', 'Deine Zahlung ist eingegangen, der Platz wurde aber in der Zwischenzeit anderweitig vergeben. Der Verein meldet sich bei dir.', '#b32d2e' ],
-            'check'    => [ '⚠️', 'Zahlung wird geprüft', 'Deine Zahlung konnte nicht automatisch bestätigt werden. Der Verein prüft das und meldet sich bei dir.', '#b26a00' ],
-            'invalid'  => [ '⚠️', 'Link ungültig', 'Dieser Link ist ungültig oder abgelaufen.', '#b32d2e' ],
+            'ok'       => [ '✅', 'Zahlung erhalten', __( 'Deine Buchung ist bestätigt. Die Bestätigung kommt per E-Mail.', 'club-manager' ), '#2e7d32' ],
+            'pending'  => [ '⏳', __( 'Zahlung wird geprüft', 'club-manager' ), __( 'Deine Zahlung ist noch nicht endgültig bestätigt. Sobald sie eingegangen ist, bekommst du eine E-Mail. Der Platz ist bis dahin vorgemerkt.', 'club-manager' ), '#b26a00' ],
+            'failed'   => [ '⚠️', __( 'Zahlung nicht abgeschlossen', 'club-manager' ), __( 'Deine Buchung wurde nicht bestätigt. Bitte versuche es noch einmal.', 'club-manager' ), '#b32d2e' ],
+            'cancelled'=> [ 'ℹ️', 'Zahlung abgebrochen', __( 'Der Platz wurde wieder freigegeben. Du kannst jederzeit neu buchen.', 'club-manager' ), '#2271b1' ],
+            'conflict' => [ '⚠️', __( 'Platz inzwischen vergeben', 'club-manager' ), __( 'Deine Zahlung ist eingegangen, der Platz wurde aber in der Zwischenzeit anderweitig vergeben. Der Verein meldet sich bei dir.', 'club-manager' ), '#b32d2e' ],
+            'check'    => [ '⚠️', __( 'Zahlung wird geprüft', 'club-manager' ), __( 'Deine Zahlung konnte nicht automatisch bestätigt werden. Der Verein prüft das und meldet sich bei dir.', 'club-manager' ), '#b26a00' ],
+            'invalid'  => [ '⚠️', __( 'Link ungültig', 'club-manager' ), __( 'Dieser Link ist ungültig oder abgelaufen.', 'club-manager' ), '#b32d2e' ],
         ];
         if ( ! isset( $m[ $r ] ) ) return;
         [ $icon, $title, $text, $col ] = $m[ $r ];

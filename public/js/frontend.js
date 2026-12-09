@@ -2,6 +2,13 @@
 (function ($) {
     'use strict';
 
+    const L = (k, a, b, c) => {
+        let t = (window.TB && TB.i18n && TB.i18n[k]) || k;
+        [a, b, c].forEach((v, i) => { if (v !== undefined) t = t.replace('%' + (i + 1) + '$s', v).replace('%d', v); });
+        return t;
+    };
+    const LOC = (window.TB && TB.locale) || LOC;
+
     const App = {
 
         // ── State ─────────────────────────────────────────────
@@ -100,7 +107,7 @@
         updateDayTitle(date) {
             if (!date) return;
             const d = new Date(date + 'T00:00:00');
-            const label = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+            const label = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
             $('#tb-day-title').text(label);
         },
 
@@ -179,7 +186,7 @@
             dates.forEach(date => {
                 const isPast = date < today;
                 const dt     = new Date(date + 'T00:00:00');
-                const label  = dayNames[dt.getDay()] + ' ' + dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+                const label  = dt.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + dt.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' });
 
                 html += `<div class="tb-week-day-header${isPast ? ' tb-week-day-past' : ''}">${label}</div>`;
 
@@ -232,7 +239,7 @@
 
                 const baseSlots = map[this.courts[0]?.id] || [];
                 if (!baseSlots.length) {
-                    $('#tb-slots-container').html('<p style="padding:20px;color:var(--tb-gray)">Keine Zeitslots für diesen Tag.</p>');
+                    $('#tb-slots-container').html('<p style="padding:20px;color:var(--tb-gray)">' + L('no_slots') + '</p>');
                     return;
                 }
 
@@ -260,7 +267,7 @@
             this.fetchSlots(courtId, date).then(slots => {
                 const court = this.courts.find(c => c.id == courtId);
                 if (!slots.length) {
-                    $('#tb-slots-container').html('<p style="padding:20px;color:var(--tb-gray)">Keine Zeitslots für diesen Tag.</p>');
+                    $('#tb-slots-container').html('<p style="padding:20px;color:var(--tb-gray)">' + L('no_slots') + '</p>');
                     return;
                 }
 
@@ -286,7 +293,7 @@
                         html += `<div class="tb-mobile-slot tb-mobile-slot--booked${wl ? ' tb-mobile-slot--wait' : ''}"
                             ${wl ? `data-court="${courtId}" data-date="${date}" data-start="${s.start}" data-end="${s.end}" data-court-name="${this.esc(court?.name || '')}" role="button" tabindex="0"` : ''}>
                             <div class="tb-mobile-slot__time">${s.start} – ${s.end}</div>
-                            <span class="tb-mobile-slot__label" style="color:var(--tb-booked-text)">${wl ? 'Belegt · Warteliste' : 'Belegt'}</span>
+                            <span class="tb-mobile-slot__label" style="color:var(--tb-booked-text)">${wl ? L('booked_wl') : L('booked')}</span>
                         </div>`;
                     }
                 });
@@ -318,15 +325,15 @@
                 data-end="${end}"
                 data-price="${court.price}"
                 data-court-name="${this.esc(court.name)}"
-                aria-label="${this.esc(court.name)} ${start}–${end} buchen">Frei</div>`;
+                aria-label="${this.esc(L('book_aria', court.name, start, end))}">${this.esc(L('available'))}</div>`;
         },
 
         // Belegter Slot: bei eingeschalteter Warteliste (und nicht in der Vergangenheit) anklickbar
         bookedHtml(court, date, s) {
-            if (!TB.waitlist || date < (window.TB_TODAY || '')) return '<div class="tb-slot tb-slot--booked">Belegt</div>';
+            if (!TB.waitlist || date < (window.TB_TODAY || '')) return '<div class="tb-slot tb-slot--booked">' + L('booked') + '</div>';
             return `<div class="tb-slot tb-slot--booked tb-slot--wait" role="button" tabindex="0"
                 data-court="${court.id}" data-date="${date}" data-start="${s.start}" data-end="${s.end}"
-                data-court-name="${this.esc(court.name)}" title="Auf die Warteliste setzen">Belegt · Warteliste</div>`;
+                data-court-name="${this.esc(court.name)}" title="${this.esc(L('wl_hint'))}">${this.esc(L('booked_wl'))}</div>`;
         },
 
         // ── Warteliste ────────────────────────────────────────
@@ -342,32 +349,32 @@
             $('#tb-wl-modal').remove();
             const box = `<div id="tb-wl-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:center;justify-content:center">
                 <div style="background:#fff;border-radius:10px;padding:22px;max-width:380px;width:92%;font-size:14px">
-                    <h3 style="margin:0 0 6px">Auf die Warteliste</h3>
-                    <p style="margin:0 0 4px"><strong>${this.esc(d.courtName || 'Platz')}</strong> · ${this.esc(d.date)} · ${this.esc(d.start)}–${this.esc(d.end)} Uhr</p>
+                    <h3 style="margin:0 0 6px">${this.esc(L('wl_title'))}</h3>
+                    <p style="margin:0 0 4px"><strong>${this.esc(d.courtName || L('court'))}</strong> · ${this.esc(d.date)} · ${this.esc(L('time_range_short', d.start, d.end))}</p>
                     <p style="margin:0 0 10px;color:#555">Wir benachrichtigen dich per E-Mail, sobald der Termin frei wird. Gebucht wird nichts automatisch.</p>
-                    <input id="tb-wl-name" type="text" placeholder="Name" value="${this.esc(u.name || '')}" style="width:100%;margin-bottom:6px;padding:8px;box-sizing:border-box">
+                    <input id="tb-wl-name" type="text" placeholder="${this.esc(L('wl_name'))}" value="${this.esc(u.name || '')}" style="width:100%;margin-bottom:6px;padding:8px;box-sizing:border-box">
                     <input id="tb-wl-email" type="email" placeholder="E-Mail" value="${this.esc(u.email || '')}" style="width:100%;margin-bottom:6px;padding:8px;box-sizing:border-box">
                     <input id="tb-wl-phone" type="text" placeholder="Telefon (optional)" style="width:100%;margin-bottom:6px;padding:8px;box-sizing:border-box">
                     <input id="tb-wl-website" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
                     <div id="tb-wl-msg" style="min-height:18px;margin:4px 0;color:#b32d2e"></div>
                     <div style="display:flex;gap:8px;justify-content:flex-end">
-                        <button type="button" id="tb-wl-close" style="padding:8px 14px">Schließen</button>
+                        <button type="button" id="tb-wl-close" style="padding:8px 14px">${this.esc(L('wl_close'))}</button>
                         <button type="button" id="tb-wl-send" style="padding:8px 14px;background:#2D6A3F;color:#fff;border:0;border-radius:6px">Eintragen</button>
                     </div></div></div>`;
             $('body').append(box);
             $('#tb-wl-close').on('click', () => $('#tb-wl-modal').remove());
             $('#tb-wl-send').on('click', () => {
                 const name = $.trim($('#tb-wl-name').val()), email = $.trim($('#tb-wl-email').val());
-                if (!name) return $('#tb-wl-msg').text('Bitte gib deinen Namen ein.');
-                if (!this.isEmail(email)) return $('#tb-wl-msg').text('Bitte gib eine gültige E-Mail-Adresse ein.');
+                if (!name) return $('#tb-wl-msg').text(L('wl_need_name'));
+                if (!this.isEmail(email)) return $('#tb-wl-msg').text(L('wl_need_email'));
                 $('#tb-wl-send').prop('disabled', true);
                 $.ajax({ url: TB.ajax_url, method: 'POST', data: {
                     action: 'tb_waitlist_join', nonce: TB.nonce, court_id: d.court, booking_date: d.date, start_time: d.start, end_time: d.end,
                     name, email, phone: $.trim($('#tb-wl-phone').val()), website: $('#tb-wl-website').val(),
                 }}).done(res => {
                     if (res.success) { $('#tb-wl-msg').css('color', '#1a7f37').text(res.data.message); $('#tb-wl-send').remove(); }
-                    else { $('#tb-wl-msg').css('color', '#b32d2e').text(res.data?.message || 'Fehler.'); $('#tb-wl-send').prop('disabled', false); }
-                }).fail(() => { $('#tb-wl-msg').text('Verbindungsfehler. Bitte erneut versuchen.'); $('#tb-wl-send').prop('disabled', false); });
+                    else { $('#tb-wl-msg').css('color', '#b32d2e').text(res.data?.message || L('error')); $('#tb-wl-send').prop('disabled', false); }
+                }).fail(() => { $('#tb-wl-msg').text(L('conn_error')); $('#tb-wl-send').prop('disabled', false); });
             });
         },
 
@@ -399,8 +406,8 @@
 
             const s = this.slot;
             const dateStr = new Date(s.booking_date + 'T00:00:00')
-                .toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-            const summary = `<strong>${s.court_name}</strong><br>${dateStr}<br>${s.start_time} – ${s.end_time} Uhr`;
+                .toLocaleDateString(LOC, { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            const summary = `<strong>${s.court_name}</strong><br>${dateStr}<br>${L('time_range', s.start_time, s.end_time)}`;
 
             // If details require login and user is not logged in: show login hint only
             if (detailsLogin && !isLoggedIn) {
@@ -451,11 +458,11 @@
             const notes = $.trim($('#tb-notes').val());
             const isPrivateEvent = $('#tb-private-event').is(':checked') ? 1 : 0;
 
-            if (!name)  return this.showError('Bitte gib deinen Namen ein.');
-            if (!email || !this.isEmail(email)) return this.showError('Bitte gib eine gültige E-Mail-Adresse ein.');
+            if (!name)  return this.showError(L('wl_need_name'));
+            if (!email || !this.isEmail(email)) return this.showError(L('wl_need_email'));
 
             const $btn = $('#tb-btn-confirm');
-            $btn.prop('disabled', true).text('Bitte warten…');
+            $btn.prop('disabled', true).text(L('please_wait'));
             $('#tb-error').prop('hidden', true);
 
             const captchaData = {};
@@ -484,18 +491,18 @@
                         } else if (res.data.status === 'payment_choice') {
                             this.showPaymentChoice(res.data);
                         } else {
-                            this.showSuccess(res.data.message || 'Buchung bestätigt!');
+                            this.showSuccess(res.data.message || L('booking_confirmed'));
                             this.load();
                         }
                     } else {
-                        this.showError(res.data?.message || 'Ein Fehler ist aufgetreten.');
+                        this.showError(res.data?.message || L('error'));
                         const requirePayment = $('#tb-calendar-wrap').data('require-payment');
-                        $btn.prop('disabled', false).text(requirePayment ? 'Weiter zur Zahlung' : 'Jetzt buchen');
+                        $btn.prop('disabled', false).text(requirePayment ? L('pay_now') : L('book_now'));
                     }
                 },
                 error: () => {
-                    this.showError('Verbindungsfehler. Bitte versuche es erneut.');
-                    $btn.prop('disabled', false).text('Erneut versuchen');
+                    this.showError(L('conn_error2'));
+                    $btn.prop('disabled', false).text(L('retry'));
                 },
             });
         },
@@ -507,11 +514,11 @@
             $('#tb-pay-choice').remove();
             const btns = (d.methods || []).map(m => `<button type="button" class="tb-pay-btn" data-provider="${self.esc(m.id)}"><span class="tb-pay-ico">${self.esc(m.icon)}</span> ${self.esc(m.label)}</button>`).join('');
             const $box = $(`<div id="tb-pay-choice" class="tb-pay-choice">
-                <h3 class="tb-pay-title">Wie möchtest du bezahlen?</h3>
+                <h3 class="tb-pay-title">${this.esc(L('pay_how'))}</h3>
                 <p class="tb-pay-sum">Betrag: <strong>${self.esc(d.price)} €</strong></p>
                 <div class="tb-pay-btns">${btns}</div>
                 <p class="tb-pay-err" role="alert" hidden></p>
-                <p class="tb-pay-hint">Dein Platz ist ${parseInt(d.minutes, 10) || 30} Minuten für dich vorgemerkt.</p>
+                <p class="tb-pay-hint">${this.esc(L('held_for_you', parseInt(d.minutes, 10) || 30))}</p>
                 <button type="button" class="tb-pay-cancel">Abbrechen</button></div>`);
             $('#tb-form-wrap').after($box);
             const post = extra => $.ajax({ url: TB.ajax_url, method: 'POST', data: Object.assign({ action: 'tb_start_payment', nonce: TB.nonce, booking_id: d.booking_id, token: d.token }, extra) });
@@ -520,16 +527,16 @@
                 post({ provider: $(this).data('provider') })
                     .done(res => {
                         if (res.success && res.data.checkout_url) { window.location.href = res.data.checkout_url; return; }
-                        $box.find('.tb-pay-err').prop('hidden', false).text(res.data?.message || 'Die Zahlung konnte nicht gestartet werden.');
+                        $box.find('.tb-pay-err').prop('hidden', false).text(res.data?.message || L('pay_failed'));
                         $box.find('.tb-pay-btn,.tb-pay-cancel').prop('disabled', false);
                     })
-                    .fail(() => { $box.find('.tb-pay-err').prop('hidden', false).text('Verbindungsfehler. Bitte versuche es erneut.'); $box.find('button').prop('disabled', false); });
+                    .fail(() => { $box.find('.tb-pay-err').prop('hidden', false).text(L('conn_error2')); $box.find('button').prop('disabled', false); });
             });
             $box.on('click', '.tb-pay-cancel', function () {
                 $box.find('button').prop('disabled', true);
                 post({ cancel: 1 }).always(() => {
                     $box.remove(); $('#tb-form-wrap').show();
-                    $('#tb-btn-confirm').prop('disabled', false).text($('#tb-calendar-wrap').data('require-payment') ? 'Weiter zur Zahlung' : 'Jetzt buchen');
+                    $('#tb-btn-confirm').prop('disabled', false).text($('#tb-calendar-wrap').data('require-payment') ? L('pay_now') : L('book_now'));
                     self.load();
                 });
             });

@@ -22,7 +22,7 @@ class TB_PayPal {
         $r = wp_remote_post( self::base() . '/v1/oauth2/token', [ 'timeout' => 25, 'headers' => [ 'Authorization' => 'Basic ' . base64_encode( self::client_id() . ':' . self::secret() ) ], 'body' => [ 'grant_type' => 'client_credentials' ] ] );
         if ( is_wp_error( $r ) ) return $r;
         $j = (array) json_decode( wp_remote_retrieve_body( $r ), true );
-        if ( empty( $j['access_token'] ) ) return new WP_Error( 'paypal', 'PayPal: Anmeldung fehlgeschlagen – ' . ( $j['error_description'] ?? 'Client-ID/Secret prüfen (Sandbox oder Live?)' ) );
+        if ( empty( $j['access_token'] ) ) return new WP_Error( 'paypal', 'PayPal: Anmeldung fehlgeschlagen – ' . ( $j['error_description'] ?? __( 'Client-ID/Secret prüfen (Sandbox oder Live?)', 'club-manager' ) ) );
         set_transient( $key, $j['access_token'], max( 60, (int) ( $j['expires_in'] ?? 300 ) - 60 ) );
         return $j['access_token'];
     }
@@ -64,13 +64,13 @@ class TB_PayPal {
         if ( ! in_array( $code, [ 200, 201 ], true ) || empty( $j['id'] ) ) return self::err( $code, $j );
         $url = '';
         foreach ( (array) ( $j['links'] ?? [] ) as $l ) if ( in_array( $l['rel'] ?? '', [ 'payer-action', 'approve' ], true ) ) { $url = $l['href']; break; }
-        if ( $url === '' ) return new WP_Error( 'paypal', 'PayPal: keine Weiterleitungsadresse erhalten.' );
+        if ( $url === '' ) return new WP_Error( 'paypal', __( 'PayPal: keine Weiterleitungsadresse erhalten.', 'club-manager' ) );
         $wpdb->update( $wpdb->prefix . 'tb_bookings', [ 'stripe_session_id' => 'paypal:' . $j['id'] ], [ 'id' => $booking->id ] );
         return $url;
     }
 
     /** Frühere Schreibweise (Kompatibilität). */
-    public static function create_order( $booking_id ) { $b = TB_Booking::get( $booking_id ); return $b ? self::create( $b ) : new WP_Error( 'x', 'Buchung fehlt' ); }
+    public static function create_order( $booking_id ) { $b = TB_Booking::get( $booking_id ); return $b ? self::create( $b ) : new WP_Error( 'x', __( 'Buchung fehlt', 'club-manager' ) ); }
 
     private static function fetch( $order_id ) { return self::call( 'GET', '/v2/checkout/orders/' . rawurlencode( $order_id ) ); }
 
@@ -94,7 +94,7 @@ class TB_PayPal {
         [ $code, $o ] = $r;
         if ( $code !== 200 ) return self::err( $code, $o );
         $pu = $o['purchase_units'][0] ?? [];
-        if ( ( $pu['reference_id'] ?? '' ) !== 'TB-' . $booking->id ) return [ 'state' => 'mismatch', 'note' => 'Bestellung gehört nicht zur Buchung' ];
+        if ( ( $pu['reference_id'] ?? '' ) !== 'TB-' . $booking->id ) return [ 'state' => 'mismatch', 'note' => __( 'Bestellung gehört nicht zur Buchung', 'club-manager' ) ];
         $status = $o['status'] ?? '';
         if ( $status === 'APPROVED' ) {          // Kunde hat zugestimmt → jetzt einziehen
             $o = self::capture( $oid ); if ( is_wp_error( $o ) ) return $o;
@@ -107,14 +107,14 @@ class TB_PayPal {
         if ( $cs === 'PENDING' ) return [ 'state' => 'pending', 'processing' => true ];
         if ( $cs !== 'COMPLETED' ) return [ 'state' => 'failed', 'note' => 'Zahlung ' . ( $cs ?: 'ohne Status' ) ];
         if ( ( $cap['amount']['value'] ?? '' ) !== number_format( (float) $booking->total_price, 2, '.', '' ) || strtoupper( (string) ( $cap['amount']['currency_code'] ?? '' ) ) !== TB_Payments::currency() )
-            return [ 'state' => 'mismatch', 'note' => 'Betrag/Währung weichen ab (' . ( $cap['amount']['value'] ?? '?' ) . ' ' . ( $cap['amount']['currency_code'] ?? '' ) . ' statt ' . number_format( (float) $booking->total_price, 2, '.', '' ) . ')', 'ref' => (string) ( $cap['id'] ?? $oid ) ];
+            return [ 'state' => 'mismatch', 'note' => __( 'Betrag/Währung weichen ab (', 'club-manager' ) . ( $cap['amount']['value'] ?? '?' ) . ' ' . ( $cap['amount']['currency_code'] ?? '' ) . ' statt ' . number_format( (float) $booking->total_price, 2, '.', '' ) . ')', 'ref' => (string) ( $cap['id'] ?? $oid ) ];
         return [ 'state' => 'paid', 'ref' => (string) ( $cap['id'] ?? $oid ) ];
     }
 
     public static function test() {
         $key = 'tb_pp_tok_' . md5( self::client_id() . self::base() ); delete_transient( $key );
         $t = self::token(); if ( is_wp_error( $t ) ) return $t;
-        return '✓ Verbunden – ' . ( self::sandbox() ? 'SANDBOX (es werden keine echten Zahlungen eingezogen)' : 'Live-Modus' ) . '.';
+        return '✓ Verbunden – ' . ( self::sandbox() ? __( 'SANDBOX (es werden keine echten Zahlungen eingezogen)', 'club-manager' ) : 'Live-Modus' ) . '.';
     }
 
     // ── Webhook ───────────────────────────────────────────────────────
@@ -134,9 +134,9 @@ class TB_PayPal {
 
     /** Gibt [ HTTP-Status, Text ] zurück. Der Inhalt der Meldung dient nur als Anstoß; geprüft wird bei PayPal. */
     public static function webhook( $payload, array $headers ) {
-        if ( self::signature_ok( $payload, $headers ) === false ) return [ 400, 'Signatur ungültig' ];
+        if ( self::signature_ok( $payload, $headers ) === false ) return [ 400, __( 'Signatur ungültig', 'club-manager' ) ];
         $e = json_decode( $payload, true );
-        if ( ! is_array( $e ) || empty( $e['event_type'] ) ) return [ 400, 'ungültig' ];
+        if ( ! is_array( $e ) || empty( $e['event_type'] ) ) return [ 400, __( 'ungültig', 'club-manager' ) ];
         $res = (array) ( $e['resource'] ?? [] );
         $type = (string) $e['event_type'];
         $oid = strpos( $type, 'CHECKOUT.ORDER.' ) === 0 ? ( $res['id'] ?? '' ) : ( $res['supplementary_data']['related_ids']['order_id'] ?? '' );
@@ -144,7 +144,7 @@ class TB_PayPal {
         if ( ! $bid ) return [ 200, 'unbekannt' ];
         if ( in_array( $type, [ 'CHECKOUT.ORDER.APPROVED', 'PAYMENT.CAPTURE.COMPLETED', 'PAYMENT.CAPTURE.PENDING', 'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED' ], true ) ) {
             $state = TB_Payments::finalize( (int) $bid );
-            if ( $state === 'failed' ) TB_Payments::release( (int) $bid, 'PayPal: Zahlung nicht abgeschlossen' );
+            if ( $state === 'failed' ) TB_Payments::release( (int) $bid, __( 'PayPal: Zahlung nicht abgeschlossen', 'club-manager' ) );
         }
         return [ 200, 'ok' ];
     }

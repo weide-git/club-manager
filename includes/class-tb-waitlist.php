@@ -30,7 +30,7 @@ class TB_Waitlist {
 
     public static function join( array $d ) {
         global $wpdb;
-        if ( ! self::enabled() ) return new WP_Error( 'off', 'Die Warteliste ist nicht verfügbar.' );
+        if ( ! self::enabled() ) return new WP_Error( 'off', __( 'Die Warteliste ist nicht verfügbar.', 'club-manager' ) );
 
         $court_id = absint( $d['court_id'] ?? 0 );
         $date     = sanitize_text_field( $d['booking_date'] ?? '' );
@@ -40,21 +40,21 @@ class TB_Waitlist {
         $email    = sanitize_email( $d['email'] ?? '' );
         $phone    = substr( sanitize_text_field( $d['phone'] ?? '' ), 0, 50 );
 
-        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $start ) || ! preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $end ) ) return new WP_Error( 'slot', 'Ungültiger Zeitslot.' );
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $start ) || ! preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $end ) ) return new WP_Error( 'slot', __( 'Ungültiger Zeitslot.', 'club-manager' ) );
         $start = strlen( $start ) === 5 ? $start . ':00' : $start;
         $end   = strlen( $end ) === 5 ? $end . ':00' : $end;
-        if ( ! $court_id || ! TB_Courts::get( $court_id ) ) return new WP_Error( 'court', 'Ungültiger Platz.' );
-        if ( strtotime( $date . ' ' . $start ) <= strtotime( current_time( 'mysql' ) ) ) return new WP_Error( 'past', 'Der Zeitslot liegt in der Vergangenheit.' );
-        if ( TB_Courts::is_slot_available( $court_id, $date, $start, $end ) ) return new WP_Error( 'free', 'Dieser Zeitslot ist frei – bitte direkt buchen.' );
-        if ( strlen( $name ) < 2 )  return new WP_Error( 'name', 'Bitte gib deinen Namen an.' );
-        if ( ! is_email( $email ) ) return new WP_Error( 'email', 'Bitte gib eine gültige E-Mail-Adresse an.' );
+        if ( ! $court_id || ! TB_Courts::get( $court_id ) ) return new WP_Error( 'court', __( 'Ungültiger Platz.', 'club-manager' ) );
+        if ( strtotime( $date . ' ' . $start ) <= strtotime( current_time( 'mysql' ) ) ) return new WP_Error( 'past', __( 'Der Zeitslot liegt in der Vergangenheit.', 'club-manager' ) );
+        if ( TB_Courts::is_slot_available( $court_id, $date, $start, $end ) ) return new WP_Error( 'free', __( 'Dieser Zeitslot ist frei – bitte direkt buchen.', 'club-manager' ) );
+        if ( strlen( $name ) < 2 )  return new WP_Error( 'name', __( 'Bitte gib deinen Namen an.', 'club-manager' ) );
+        if ( ! is_email( $email ) ) return new WP_Error( 'email', __( 'Bitte gib eine gültige E-Mail-Adresse an.', 'club-manager' ) );
 
         $t = $wpdb->prefix . 'tb_waitlist';
         if ( (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE court_id = %d AND booking_date = %s AND start_time = %s AND email = %s AND status IN ('waiting','notified')", $court_id, $date, $start, $email ) ) ) {
-            return new WP_Error( 'dup', 'Du stehst für diesen Termin bereits auf der Warteliste.' );
+            return new WP_Error( 'dup', __( 'Du stehst für diesen Termin bereits auf der Warteliste.', 'club-manager' ) );
         }
         if ( (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE email = %s AND status IN ('waiting','notified') AND booking_date >= %s", $email, current_time( 'Y-m-d' ) ) ) >= self::max_per_email() ) {
-            return new WP_Error( 'max', sprintf( 'Du kannst dich für höchstens %d Termine gleichzeitig eintragen.', self::max_per_email() ) );
+            return new WP_Error( 'max', sprintf( __( 'Du kannst dich für höchstens %d Termine gleichzeitig eintragen.', 'club-manager' ), self::max_per_email() ) );
         }
 
         $token = wp_generate_password( 32, false );
@@ -63,7 +63,7 @@ class TB_Waitlist {
         $id = $wpdb->insert_id;
         $entry = self::get_entry( $id );
         wp_mail( $email, 'Warteliste: ' . self::slot_label( $entry ),
-            sprintf( "Hallo %s,\n\ndu stehst auf der Warteliste für:\n%s\n\nSobald der Termin frei wird, melden wir uns per E-Mail. Gebucht wird nichts automatisch.\n\nVon der Warteliste entfernen: %s\n\nViele Grüße\n%s",
+            sprintf( __( "Hallo %s,\n\ndu stehst auf der Warteliste für:\n%s\n\nSobald der Termin frei wird, melden wir uns per E-Mail. Gebucht wird nichts automatisch.\n\nVon der Warteliste entfernen: %s\n\nViele Grüße\n%s", 'club-manager' ),
                 $name, self::slot_label( $entry ), self::cancel_url( $entry ), get_bloginfo( 'name' ) ) );
         return $id;
     }
@@ -78,7 +78,7 @@ class TB_Waitlist {
             'name' => wp_unslash( $_POST['name'] ?? ( $user->ID ? $user->display_name : '' ) ), 'email' => wp_unslash( $_POST['email'] ?? ( $user->ID ? $user->user_email : '' ) ), 'phone' => wp_unslash( $_POST['phone'] ?? '' ),
         ] );
         if ( is_wp_error( $res ) ) wp_send_json_error( [ 'message' => $res->get_error_message() ] );
-        wp_send_json_success( [ 'message' => 'Du stehst jetzt auf der Warteliste. Wir benachrichtigen dich per E-Mail, sobald der Termin frei wird.' ] );
+        wp_send_json_success( [ 'message' => __( 'Du stehst jetzt auf der Warteliste. Wir benachrichtigen dich per E-Mail, sobald der Termin frei wird.', 'club-manager' ) ] );
     }
 
     // ── Abmelden per Link ─────────────────────────────────────────────
@@ -86,7 +86,7 @@ class TB_Waitlist {
     public static function maybe_cancel_by_token() {
         if ( empty( $_GET['tb_wl_cancel'] ) ) return;
         $ok = self::cancel_by_token( sanitize_text_field( wp_unslash( $_GET['tb_wl_cancel'] ) ) );
-        wp_die( $ok ? 'Du wurdest von der Warteliste entfernt.' : 'Dieser Eintrag existiert nicht mehr.', 'Warteliste', [ 'response' => 200 ] );
+        wp_die( $ok ? __( 'Du wurdest von der Warteliste entfernt.', 'club-manager' ) : __( 'Dieser Eintrag existiert nicht mehr.', 'club-manager' ), 'Warteliste', [ 'response' => 200 ] );
     }
 
     public static function cancel_by_token( $token ) {
@@ -163,8 +163,8 @@ class TB_Waitlist {
         if ( ! $e ) return false;
         $url  = add_query_arg( [ 'date' => $e->booking_date ], self::booking_url() );
         $till = date_i18n( 'H:i', strtotime( current_time( 'mysql' ) ) + self::hold_hours() * HOUR_IN_SECONDS );
-        $ok = wp_mail( $e->email, 'Platz wieder frei: ' . self::slot_label( $e ),
-            sprintf( "Hallo %s,\n\ngute Nachricht: Dieser Termin ist wieder frei:\n%s\n\nDu hast die nächsten %d Stunden (bis ca. %s Uhr) Vorrang. Jetzt buchen:\n%s\n\nBitte buche selbst – es wird nichts automatisch gebucht. Danach geht der Termin an den Nächsten auf der Liste.\n\nNicht mehr interessiert? Von der Warteliste entfernen: %s\n\nViele Grüße\n%s",
+        $ok = wp_mail( $e->email, __( 'Platz wieder frei: ', 'club-manager' ) . self::slot_label( $e ),
+            sprintf( __( "Hallo %s,\n\ngute Nachricht: Dieser Termin ist wieder frei:\n%s\n\nDu hast die nächsten %d Stunden (bis ca. %s Uhr) Vorrang. Jetzt buchen:\n%s\n\nBitte buche selbst – es wird nichts automatisch gebucht. Danach geht der Termin an den Nächsten auf der Liste.\n\nNicht mehr interessiert? Von der Warteliste entfernen: %s\n\nViele Grüße\n%s", 'club-manager' ),
                 $e->name, self::slot_label( $e ), self::hold_hours(), $till, $url, self::cancel_url( $e ), get_bloginfo( 'name' ) ) );
         if ( $ok ) $wpdb->update( $wpdb->prefix . 'tb_waitlist', [ 'status' => 'notified', 'notified_at' => current_time( 'mysql' ) ], [ 'id' => $e->id ] );
         return (bool) $ok;

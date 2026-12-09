@@ -1,4 +1,4 @@
-# Installationsanleitung – Club Manager Plugin v2.95.0
+# Installationsanleitung – Club Manager Plugin v2.97.0
 
 > **Neu ab 2.57:** Im Helfer-Bereich zusätzlich „Mängel bearbeiten“ (Helfer mit Recht) und „Mangel melden“ (alle angemeldeten Mitglieder) – unter *Verwaltung → Module* bzw. *Helfer-Bereich* einschalten.
 >
@@ -375,3 +375,7 @@ Vor Updates empfohlen:
 | Freigabe-Mail kommt nicht an | Freigeber E-Mail in Einstellungen prüfen; Spam-Ordner prüfen; manuelle Freigabe über ✓-Button in der Mitgliederliste nutzen |
 | Helfer sieht zu viel/zu wenig | Capabilities unter Helfer & Rechte prüfen; sensible Bereiche sind immer Admin-only, unabhängig von Checkboxen |
 | Kritischer Fehler nach Update | `WP_DEBUG` in `wp-config.php` aktivieren (`define('WP_DEBUG', true); define('WP_DEBUG_LOG', true);`), Fehler in `wp-content/debug.log` nachsehen |
+
+## Sprache
+
+Ist die Website auf Englisch gestellt, erscheinen Formulare, Kalender und E-Mails automatisch auf Englisch. Mit Einstellungen → Technik → Sprache lässt sich Deutsch oder Englisch fest vorgeben.

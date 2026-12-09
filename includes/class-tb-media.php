@@ -409,6 +409,7 @@ class TB_Media {
     public static function can_view( $row ) {
         if ( current_user_can( 'administrator' ) ) return true;
         $map = [ 'meter_reading' => 'tb_manage_meters', 'defect' => 'tb_manage_defects', 'inventory_item' => 'tb_manage_inventory', 'inventory_event' => 'tb_manage_inventory', 'inventory_doc' => 'tb_manage_inventory', 'inventory_invoice' => 'tb_manage_inventory', 'minutes_file' => 'tb_manage_minutes', 'minutes_attachment' => 'tb_manage_minutes', 'document_file' => 'tb_manage_documents', 'inbox' => 'tb_send_emails', 'inbox_inline' => 'tb_send_emails', 'bank_tx' => 'tb_manage_finance' ];
+        if ( $row->owner_type === 'bank_ai_receipt' ) return TB_Roles::user_can( 'tb_manage_finance' );   // noch nicht übernommene Belege: nur Kassierer
         if ( $row->owner_type === 'bank_tx' && TB_Roles::user_can( 'tb_view_finance' ) ) return true;   // Kassenprüfer dürfen Belege ansehen
         return isset( $map[ $row->owner_type ] ) && TB_Roles::user_can( $map[ $row->owner_type ] );
     }

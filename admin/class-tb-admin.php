@@ -463,6 +463,7 @@ class TB_Admin {
         $keys[] = 'welcome_email_subject';
         $keys[] = 'welcome_email_body';
         $keys[] = 'bulk_email_signature';
+        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang' ] as $k ) $keys[] = $k;
         $settings = [];
         foreach ($keys as $k) $settings[$k] = TB_Database::get_setting($k, '');
         include TB_PLUGIN_DIR . 'admin/views/settings.php';
@@ -646,6 +647,10 @@ class TB_Admin {
         // Sperre für Beiträge/Arbeitsstunden festgeschriebener Jahre (Standard aus)
         if ( isset( $_POST['lock_fees_present'] ) ) TB_Database::update_setting( 'lock_fees_closed_years', ! empty( $_POST['lock_fees_closed_years'] ) ? 1 : 0 );
         // GitHub-Update-Prüfung (Standard aus)
+        if ( isset( $_POST['public_lang_present'] ) ) {
+            $pl = sanitize_key( wp_unslash( $_POST['public_lang'] ?? 'auto' ) );
+            TB_Database::update_setting( 'public_lang', in_array( $pl, [ 'auto', 'de', 'en' ], true ) ? $pl : 'auto' );
+        }
         if ( isset( $_POST['update_check_present'] ) ) {
             TB_Database::update_setting( 'update_check_enabled', ! empty( $_POST['update_check_enabled'] ) ? 1 : 0 );
             $ur = trim( sanitize_text_field( wp_unslash( $_POST['update_repo'] ?? '' ) ) );
@@ -2334,6 +2339,12 @@ class TB_Admin {
         TB_Database::update_setting( 'meters_ocr_model', isset( TB_Meter_Reader::MODELS[ $model ] ) ? $model : 'claude-sonnet-5-5' );
         $gmodel = sanitize_text_field( wp_unslash( $_POST['ocr_gemini_model'] ?? '' ) );
         TB_Database::update_setting( 'meters_ocr_gemini_model', isset( TB_Meter_Reader::GEMINI_MODELS[ $gmodel ] ) || in_array( $gmodel, TB_Meter_Reader::gemini_available(), true ) ? $gmodel : TB_Meter_Reader::GEMINI_DEFAULT );
+        $ou = trim( sanitize_text_field( wp_unslash( $_POST['ocr_openai_url'] ?? '' ) ) );
+        TB_Database::update_setting( 'meters_ocr_openai_url', preg_match( '#^https?://[^\s]+$#i', $ou ) ? esc_url_raw( $ou ) : '' );
+        $om = trim( sanitize_text_field( wp_unslash( $_POST['ocr_openai_model'] ?? '' ) ) );
+        TB_Database::update_setting( 'meters_ocr_openai_model', preg_match( '/^[A-Za-z0-9._:\/\-]{1,100}$/', $om ) ? $om : '' );
+        if ( ! empty( $_POST['ocr_openai_key_remove'] ) ) TB_Database::update_setting( 'meters_ocr_openai_key', '' );
+        elseif ( trim( (string) ( $_POST['ocr_openai_key'] ?? '' ) ) !== '' ) TB_Database::update_setting( 'meters_ocr_openai_key', trim( sanitize_text_field( wp_unslash( $_POST['ocr_openai_key'] ) ) ) );
         TB_Database::update_setting( 'meters_ocr_daily_limit', (string) max( 1, min( 2000, absint( $_POST['ocr_limit'] ?? 100 ) ) ) );
         $err = null;
         $custom = strtolower( trim( sanitize_text_field( wp_unslash( $_POST['ocr_gemini_custom'] ?? '' ) ) ) );

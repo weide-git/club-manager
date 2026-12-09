@@ -1,4 +1,4 @@
-# Club Manager – WordPress Plugin v2.95.0
+# Club Manager – WordPress Plugin v2.97.0
 
 Vollständiges Vereinsverwaltungs- und Buchungssystem für Sportvereine jeder Sportart (WordPress).
 
@@ -140,3 +140,11 @@ Für Sportvereine entwickelt (ursprünglich für einen Tennisclub), für jeden V
 Copyright © weide-git. Der Club Manager ist freie Software unter der **GNU General Public License v2 oder später** (siehe `LICENSE`). Du darfst ihn nutzen, ändern und weitergeben; Weitergaben müssen unter derselben Lizenz stehen. Es gibt keine Gewährleistung und keine Haftung.
 
 Mitgelieferte Bibliotheken (`assets/vendor/`): FullCalendar, Chart.js und qrcodejs, jeweils unter MIT-Lizenz.
+
+## Sprachen
+
+Quellsprache ist Deutsch. Eine englische Übersetzung (en_US, en_GB, en_CA, en_AU) für Formulare, Kalender und E-Mails liegt in `languages/`; Vorlage: `club-manager.pot`. Einstellung: Technik → Sprache (Automatisch / Deutsch / English).
+
+## KI-Hilfen (optional)
+
+Belegerkennung, Beleg-Verknüpfung und Buchungsvorschläge im Kassenbuch, Rechnungen im Inventar und Zählerfotos: alle standardmäßig aus, nur als Vorschlag. Anbieter: Google Gemini, Claude oder ein eigener OpenAI-kompatibler Server (z. B. Ollama).

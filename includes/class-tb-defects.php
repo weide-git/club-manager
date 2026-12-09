@@ -45,7 +45,7 @@ class TB_Defects {
         if ( $raw !== '' ) return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $raw ) ) ) );
         $out = [];
         foreach ( (array) TB_Courts::get_all() as $c ) $out[] = $c->name;
-        return array_merge( $out, [ 'Clubhaus', 'Umkleiden / Duschen', 'Außenanlage', 'Sonstiges' ] );
+        return array_merge( $out, [ 'Clubhaus', 'Umkleiden / Duschen', __( 'Außenanlage', 'club-manager' ), 'Sonstiges' ] );
     }
 
     // ── Meldungen ─────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ class TB_Defects {
     public static function create( array $d, $source = 'backend', $files = null, $member = null ) {
         global $wpdb;
         $title = trim( sanitize_text_field( $d['title'] ?? '' ) );
-        if ( $title === '' ) return new WP_Error( 'title', 'Bitte kurz beschreiben, was kaputt ist.' );
+        if ( $title === '' ) return new WP_Error( 'title', __( 'Bitte kurz beschreiben, was kaputt ist.', 'club-manager' ) );
         $desc = trim( sanitize_textarea_field( $d['description'] ?? '' ) );
         $loc  = trim( sanitize_text_field( $d['location'] ?? '' ) );
         // Dringlichkeit: im Backend wählbar; Meldende setzen nur „Gefahr für Personen“ (→ dringend)
@@ -127,14 +127,14 @@ class TB_Defects {
         if ( ! $row['assigned_user_id'] && $item_id && ( $it = TB_Inventory::get_item( $item_id ) ) && $it->responsible_user_id ) $row['assigned_user_id'] = (int) $it->responsible_user_id;
         $wpdb->insert( $wpdb->prefix . 'tb_defects', $row );
         $id = (int) $wpdb->insert_id;
-        if ( ! $id ) return new WP_Error( 'db', 'Die Meldung konnte nicht gespeichert werden.' );
+        if ( ! $id ) return new WP_Error( 'db', __( 'Die Meldung konnte nicht gespeichert werden.', 'club-manager' ) );
 
         $photo_err = self::attach_files( $id, $files );
-        self::add_note( $id, 'Gemeldet über ' . self::SOURCES[ $row['source'] ] . '.', '', 'new' );
+        self::add_note( $id, __( 'Gemeldet über ', 'club-manager' ) . self::SOURCES[ $row['source'] ] . '.', '', 'new' );
         TB_Audit::log( 'create', 'defect', $id, $row['ref'] . ' ' . $row['title'], [ 'Ort' => $loc, 'Dringlichkeit' => self::PRIORITIES[ $prio ], 'Quelle' => self::SOURCES[ $row['source'] ] ] );
         self::notify_new( $id );
         if ( $source !== 'backend' && self::reporter_mail() && $row['reporter_email'] ) self::mail_reporter( $id, 'received' );
-        return $photo_err ? new WP_Error( 'photo_partial', 'Die Meldung ' . $row['ref'] . ' wurde gespeichert. ' . $photo_err, [ 'id' => $id ] ) : $id;
+        return $photo_err ? new WP_Error( 'photo_partial', 'Die Meldung ' . $row['ref'] . __( ' wurde gespeichert. ', 'club-manager' ) . $photo_err, [ 'id' => $id ] ) : $id;
     }
 
     /** Hängt bis zu MAX_PHOTOS Fotos an. Gibt eine Fehlermeldung (Text) oder '' zurück. */
@@ -144,7 +144,7 @@ class TB_Defects {
         $names = (array) $files['name']; $errs = [];
         foreach ( $names as $i => $n ) {
             if ( $n === '' || ( is_array( $files['error'] ) ? $files['error'][ $i ] : $files['error'] ) === UPLOAD_ERR_NO_FILE ) continue;
-            if ( $have >= self::MAX_PHOTOS ) { $errs[] = 'Höchstens ' . self::MAX_PHOTOS . ' Fotos je Meldung.'; break; }
+            if ( $have >= self::MAX_PHOTOS ) { $errs[] = __( 'Höchstens ', 'club-manager' ) . self::MAX_PHOTOS . ' Fotos je Meldung.'; break; }
             $one = is_array( $files['name'] )
                 ? [ 'name' => $files['name'][ $i ], 'type' => $files['type'][ $i ], 'tmp_name' => $files['tmp_name'][ $i ], 'error' => $files['error'][ $i ], 'size' => $files['size'][ $i ] ]
                 : $files;
@@ -179,7 +179,7 @@ class TB_Defects {
     public static function update( $id, array $d ) {
         global $wpdb;
         $old = self::get( $id );
-        if ( ! $old ) return new WP_Error( 'defect', 'Meldung nicht gefunden.' );
+        if ( ! $old ) return new WP_Error( 'defect', __( 'Meldung nicht gefunden.', 'club-manager' ) );
         $status = isset( self::STATUSES[ $d['status'] ?? '' ] ) ? $d['status'] : $old->status;
         $prio   = isset( self::PRIORITIES[ $d['priority'] ?? '' ] ) ? $d['priority'] : $old->priority;
         $assign = absint( $d['assigned_user_id'] ?? 0 ) ?: null;
@@ -188,7 +188,7 @@ class TB_Defects {
         $note   = trim( sanitize_textarea_field( $d['note'] ?? '' ) );
         $resol  = array_key_exists( 'resolution', $d ) ? trim( sanitize_textarea_field( $d['resolution'] ) ) : (string) $old->resolution;
         if ( in_array( $status, [ 'done', 'rejected' ], true ) && ! in_array( $old->status, [ 'done', 'rejected' ], true ) && $resol === '' && $note === '' ) {
-            return new WP_Error( 'resolution', 'Bitte kurz eintragen, was gemacht wurde (Feld „Erledigt durch / Ergebnis“ oder Notiz).' );
+            return new WP_Error( 'resolution', __( 'Bitte kurz eintragen, was gemacht wurde (Feld „Erledigt durch / Ergebnis“ oder Notiz).', 'club-manager' ) );
         }
         $row = [
             'title' => substr( trim( sanitize_text_field( $d['title'] ?? $old->title ) ) ?: $old->title, 0, 150 ),
@@ -202,7 +202,7 @@ class TB_Defects {
         $parts = [];
         if ( $status !== $old->status ) $parts[] = 'Status: ' . self::STATUSES[ $old->status ] . ' → ' . self::STATUSES[ $status ];
         if ( $prio !== $old->priority ) $parts[] = 'Dringlichkeit: ' . self::PRIORITIES[ $old->priority ] . ' → ' . self::PRIORITIES[ $prio ];
-        if ( (int) $assign !== (int) $old->assigned_user_id ) $parts[] = 'Zuständig: ' . ( $assign && ( $u = get_userdata( $assign ) ) ? $u->display_name : '—' );
+        if ( (int) $assign !== (int) $old->assigned_user_id ) $parts[] = __( 'Zuständig: ', 'club-manager' ) . ( $assign && ( $u = get_userdata( $assign ) ) ? $u->display_name : '—' );
         if ( (int) $item !== (int) $old->item_id ) $parts[] = 'Gegenstand: ' . ( $item && ( $it = TB_Inventory::get_item( $item ) ) ? $it->inv_no . ' ' . $it->name : '—' );
         if ( $resol !== (string) $old->resolution && $resol !== '' ) $parts[] = 'Ergebnis: ' . $resol;
         if ( $note !== '' ) $parts[] = $note;
@@ -222,7 +222,7 @@ class TB_Defects {
     public static function delete( $id ) {
         global $wpdb;
         $d = self::get( $id );
-        if ( ! $d ) return new WP_Error( 'defect', 'Meldung nicht gefunden.' );
+        if ( ! $d ) return new WP_Error( 'defect', __( 'Meldung nicht gefunden.', 'club-manager' ) );
         foreach ( self::photos( $id ) as $p ) TB_Media::delete( (int) $p->id );
         $wpdb->delete( $wpdb->prefix . 'tb_defect_notes', [ 'defect_id' => $id ] );
         $wpdb->delete( $wpdb->prefix . 'tb_defects', [ 'id' => $id ] );
@@ -257,10 +257,10 @@ class TB_Defects {
         if ( ! $to ) return;
         $club = get_bloginfo( 'name' );
         $photos = count( self::photos( $id ) );
-        $body = '<p>Es wurde ein neuer Mangel gemeldet' . ( $d->reporter_name ? ' von <strong>' . esc_html( $d->reporter_name ) . '</strong>' : '' ) . ' (' . esc_html( self::SOURCES[ $d->source ] ?? $d->source ) . '):</p>'
+        $body = __( '<p>Es wurde ein neuer Mangel gemeldet', 'club-manager' ) . ( $d->reporter_name ? ' von <strong>' . esc_html( $d->reporter_name ) . '</strong>' : '' ) . ' (' . esc_html( self::SOURCES[ $d->source ] ?? $d->source ) . '):</p>'
               . self::summary_html( $d )
-              . ( $photos ? '<p>' . $photos . ' Foto(s) angehängt – im Club Manager ansehen.</p>' : '' )
-              . '<p><a href="' . esc_url( admin_url( 'admin.php?page=tennis-defects&view=' . $id ) ) . '">Meldung im Club Manager öffnen</a></p>'
+              . ( $photos ? '<p>' . $photos . __( ' Foto(s) angehängt – im Club Manager ansehen.</p>', 'club-manager' ) : '' )
+              . '<p><a href="' . esc_url( admin_url( 'admin.php?page=tennis-defects&view=' . $id ) ) . __( '">Meldung im Club Manager öffnen</a></p>', 'club-manager' )
               . '<p style="color:#888;font-size:12px">Automatische Nachricht des Club Managers.</p>';
         $subject = ( $d->priority === 'urgent' ? '⚠ DRINGEND: ' : '🛠 ' ) . 'Mangel ' . $d->ref . ': ' . $d->title . ( $d->location ? ' – ' . $d->location : '' ) . ' – ' . $club;
         foreach ( $to as $e ) TB_Mailer::send_and_archive( $e, $subject, $body );
@@ -269,8 +269,8 @@ class TB_Defects {
     private static function mail_assigned( $id, $user_id ) {
         $d = self::get( $id ); $u = get_userdata( (int) $user_id );
         if ( ! $d || ! $u || ! is_email( $u->user_email ) ) return;
-        $body = '<p>Hallo ' . esc_html( $u->display_name ) . ',</p><p>dir wurde dieser Mangel zugewiesen:</p>' . self::summary_html( $d )
-              . '<p><a href="' . esc_url( admin_url( 'admin.php?page=tennis-defects&view=' . $id ) ) . '">Meldung öffnen</a></p>';
+        $body = '<p>Hallo ' . esc_html( $u->display_name ) . __( ',</p><p>dir wurde dieser Mangel zugewiesen:</p>', 'club-manager' ) . self::summary_html( $d )
+              . '<p><a href="' . esc_url( admin_url( 'admin.php?page=tennis-defects&view=' . $id ) ) . __( '">Meldung öffnen</a></p>', 'club-manager' );
         TB_Mailer::send_and_archive( $u->user_email, '🛠 Dir zugewiesen: ' . $d->ref . ' ' . $d->title . ' – ' . get_bloginfo( 'name' ), $body );
     }
 
@@ -280,12 +280,12 @@ class TB_Defects {
         $club = get_bloginfo( 'name' );
         $hello = '<p>Hallo' . ( $d->reporter_name ? ' ' . esc_html( $d->reporter_name ) : '' ) . ',</p>';
         if ( $what === 'received' ) {
-            $body = $hello . '<p>danke für deine Meldung! Wir kümmern uns darum.</p>' . self::summary_html( $d ) . '<p>Viele Grüße<br>' . esc_html( $club ) . '</p>';
-            TB_Mailer::send_and_archive( $d->reporter_email, 'Danke für deine Mängelmeldung ' . $d->ref . ' – ' . $club, $body );
+            $body = $hello . __( '<p>danke für deine Meldung! Wir kümmern uns darum.</p>', 'club-manager' ) . self::summary_html( $d ) . __( '<p>Viele Grüße<br>', 'club-manager' ) . esc_html( $club ) . '</p>';
+            TB_Mailer::send_and_archive( $d->reporter_email, __( 'Danke für deine Mängelmeldung ', 'club-manager' ) . $d->ref . ' – ' . $club, $body );
         } else {
-            $txt = $d->status === 'done' ? 'der von dir gemeldete Mangel ist erledigt.' : 'wir haben uns deine Meldung angesehen und dabei keinen Handlungsbedarf festgestellt.';
-            $body = $hello . '<p>' . $txt . '</p>' . self::summary_html( $d ) . ( $d->resolution ? '<p><strong>Ergebnis:</strong> ' . nl2br( esc_html( $d->resolution ) ) . '</p>' : '' ) . '<p>Danke fürs Melden!<br>' . esc_html( $club ) . '</p>';
-            TB_Mailer::send_and_archive( $d->reporter_email, 'Deine Mängelmeldung ' . $d->ref . ': ' . self::STATUSES[ $d->status ] . ' – ' . $club, $body );
+            $txt = $d->status === 'done' ? __( 'der von dir gemeldete Mangel ist erledigt.', 'club-manager' ) : __( 'wir haben uns deine Meldung angesehen und dabei keinen Handlungsbedarf festgestellt.', 'club-manager' );
+            $body = $hello . '<p>' . $txt . '</p>' . self::summary_html( $d ) . ( $d->resolution ? '<p><strong>Ergebnis:</strong> ' . nl2br( esc_html( $d->resolution ) ) . '</p>' : '' ) . __( '<p>Danke fürs Melden!<br>', 'club-manager' ) . esc_html( $club ) . '</p>';
+            TB_Mailer::send_and_archive( $d->reporter_email, __( 'Deine Mängelmeldung ', 'club-manager' ) . $d->ref . ': ' . self::STATUSES[ $d->status ] . ' – ' . $club, $body );
         }
     }
 
@@ -382,33 +382,33 @@ class TB_Defects {
     }
 
     public static function handle_public() {
-        if ( self::upload_too_big() ) self::back( wp_get_referer(), new WP_Error( 'size', 'Die Fotos sind zusammen zu groß. Bitte weniger oder kleinere Fotos wählen.' ), '' );
-        if ( ! self::public_enabled() ) wp_die( 'Nicht verfügbar.', '', [ 'response' => 404 ] );
+        if ( self::upload_too_big() ) self::back( wp_get_referer(), new WP_Error( 'size', __( 'Die Fotos sind zusammen zu groß. Bitte weniger oder kleinere Fotos wählen.', 'club-manager' ) ), '' );
+        if ( ! self::public_enabled() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ), '', [ 'response' => 404 ] );
         $back = wp_unslash( $_POST['back'] ?? '' );
         // Spamschutz: Honeypot, Mindest-Ausfüllzeit, Begrenzung je IP, Captcha (falls eingerichtet)
-        if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 3 ) self::back( $back, true, 'Danke für deine Meldung!' );
-        if ( TB_Security::is_rate_limited( 'defect_public', 10, HOUR_IN_SECONDS ) ) self::back( $back, new WP_Error( 'rate', 'Es wurden in kurzer Zeit sehr viele Meldungen abgeschickt. Bitte später erneut versuchen.' ), '' );
+        if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 3 ) self::back( $back, true, __( 'Danke für deine Meldung!', 'club-manager' ) );
+        if ( TB_Security::is_rate_limited( 'defect_public', 10, HOUR_IN_SECONDS ) ) self::back( $back, new WP_Error( 'rate', __( 'Es wurden in kurzer Zeit sehr viele Meldungen abgeschickt. Bitte später erneut versuchen.', 'club-manager' ) ), '' );
         // Nonce wird bei Gästen mit Seiten-Cache oft ungültig – deshalb nur prüfen, wenn jemand angemeldet ist
-        if ( is_user_logged_in() && ! wp_verify_nonce( $_POST['_wpnonce'] ?? '', 'tb_defect_public' ) ) self::back( $back, new WP_Error( 'nonce', 'Die Seite war zu lange offen. Bitte neu laden und erneut absenden.' ), '' );
+        if ( is_user_logged_in() && ! wp_verify_nonce( $_POST['_wpnonce'] ?? '', 'tb_defect_public' ) ) self::back( $back, new WP_Error( 'nonce', __( 'Die Seite war zu lange offen. Bitte neu laden und erneut absenden.', 'club-manager' ) ), '' );
         $cap = TB_Captcha::verify( $_POST[ TB_Captcha::response_field_name() ] ?? '' );
         if ( is_wp_error( $cap ) ) self::back( $back, $cap, '' );
         TB_Security::increment_rate_limit( 'defect_public', HOUR_IN_SECONDS );
         $in = wp_unslash( $_POST );
         unset( $in['priority'], $in['item_id'], $in['assigned_user_id'] );
         $r = self::create( $in, 'public', $_FILES['photos'] ?? null );
-        self::back( $back, $r, 'Danke! Deine Meldung ist eingegangen' . ( is_int( $r ) && ( $d = self::get( $r ) ) ? ' (Nummer ' . $d->ref . ')' : '' ) . '. Wir kümmern uns darum.' );
+        self::back( $back, $r, __( 'Danke! Deine Meldung ist eingegangen', 'club-manager' ) . ( is_int( $r ) && ( $d = self::get( $r ) ) ? ' (Nummer ' . $d->ref . ')' : '' ) . __( '. Wir kümmern uns darum.', 'club-manager' ) );
     }
 
     public static function handle_portal() {
-        if ( self::upload_too_big() ) self::back( wp_get_referer(), new WP_Error( 'size', 'Die Fotos sind zusammen zu groß. Bitte weniger oder kleinere Fotos wählen.' ), '' );
+        if ( self::upload_too_big() ) self::back( wp_get_referer(), new WP_Error( 'size', __( 'Die Fotos sind zusammen zu groß. Bitte weniger oder kleinere Fotos wählen.', 'club-manager' ) ), '' );
         check_admin_referer( 'tb_defect_portal' );
-        if ( ! self::portal_enabled() ) wp_die( 'Nicht verfügbar.' );
+        if ( ! self::portal_enabled() ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ) );
         $mid = absint( $_POST['member_id'] ?? 0 ); $member = null;
         foreach ( TB_Portal::members_for_user( get_current_user_id() ) as $m ) if ( (int) $m->id === $mid ) $member = $m;
-        if ( ! $member ) wp_die( 'Nicht verfügbar.' );
+        if ( ! $member ) wp_die( __( 'Nicht verfügbar.', 'club-manager' ) );
         $in = wp_unslash( $_POST );
         unset( $in['priority'], $in['item_id'], $in['assigned_user_id'], $in['reporter_name'], $in['reporter_email'] );
         $r = self::create( $in, 'portal', $_FILES['photos'] ?? null, $member );
-        self::back( wp_unslash( $_POST['back'] ?? '' ), $r, 'Danke! Deine Meldung ist eingegangen' . ( is_int( $r ) && ( $d = self::get( $r ) ) ? ' (Nummer ' . $d->ref . ')' : '' ) . '.' );
+        self::back( wp_unslash( $_POST['back'] ?? '' ), $r, __( 'Danke! Deine Meldung ist eingegangen', 'club-manager' ) . ( is_int( $r ) && ( $d = self::get( $r ) ) ? ' (Nummer ' . $d->ref . ')' : '' ) . '.' );
     }
 }

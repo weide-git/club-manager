@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?php echo esc_attr( str_replace( '_', '-', get_locale() ) ); ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -120,12 +120,12 @@ $club    = TB_Database::get_setting('club_name', get_bloginfo('name'));
         <span><?php echo esc_html($court->name); ?></span>
         <div style="text-align:right">
             <?php if (!$court->is_active): ?>
-                <span class="status-label">Gesperrt</span>
+                <span class="status-label"><?php esc_html_e( 'Gesperrt', 'club-manager' ); ?></span>
             <?php elseif ($current_booked): ?>
-                <span class="status-label">Belegt</span>
-                <?php if ($next_free): ?><div style="font-size:.75rem">Frei ab <?php echo $next_free; ?></div><?php endif; ?>
+                <span class="status-label"><?php esc_html_e( 'Belegt', 'club-manager' ); ?></span>
+                <?php if ($next_free): ?><div style="font-size:.75rem"><?php esc_html_e( 'Frei ab', 'club-manager' ); ?> <?php echo $next_free; ?></div><?php endif; ?>
             <?php else: ?>
-                <span class="status-label">Frei</span>
+                <span class="status-label"><?php esc_html_e( 'Frei', 'club-manager' ); ?></span>
             <?php endif; ?>
         </div>
     </div>
@@ -159,7 +159,7 @@ $club    = TB_Database::get_setting('club_name', get_bloginfo('name'));
                 ?>
             </span>
         <?php else: ?>
-            <span style="font-size:.8rem;color:rgba(255,255,255,.5)">Frei</span>
+            <span style="font-size:.8rem;color:rgba(255,255,255,.5)"><?php esc_html_e( 'Frei', 'club-manager' ); ?></span>
         <?php endif; ?>
     </div>
     <?php endforeach; ?>

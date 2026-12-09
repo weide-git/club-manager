@@ -25,7 +25,7 @@ class TB_Stripe {
         return [ (int) wp_remote_retrieve_response_code( $r ), (array) json_decode( wp_remote_retrieve_body( $r ), true ) ];
     }
 
-    private static function err( $code, $j ) { return new WP_Error( 'stripe', 'Stripe (' . $code . '): ' . ( $j['error']['message'] ?? 'unbekannter Fehler' ) ); }
+    private static function err( $code, $j ) { return new WP_Error( 'stripe', 'Stripe (' . $code . '): ' . ( $j['error']['message'] ?? __( 'unbekannter Fehler', 'club-manager' ) ) ); }
 
     /** Bezahlseite anlegen. Gibt die Adresse zurück oder WP_Error. */
     public static function create( $booking ) {
@@ -55,7 +55,7 @@ class TB_Stripe {
     }
 
     /** Frühere Schreibweise (Kompatibilität). */
-    public static function create_checkout_session( $booking_id ) { $b = TB_Booking::get( $booking_id ); return $b ? self::create( $b ) : new WP_Error( 'x', 'Buchung fehlt' ); }
+    public static function create_checkout_session( $booking_id ) { $b = TB_Booking::get( $booking_id ); return $b ? self::create( $b ) : new WP_Error( 'x', __( 'Buchung fehlt', 'club-manager' ) ); }
 
     /** Prüft die Zahlung bei Stripe: [ 'state' => paid|pending|failed, 'ref' => …, 'processing' => bool ] oder WP_Error. */
     public static function verify( $booking, array $ctx = [] ) {
@@ -66,11 +66,11 @@ class TB_Stripe {
         [ $code, $s ] = $r;
         if ( $code !== 200 ) return self::err( $code, $s );
         // Gehört die Sitzung wirklich zu dieser Buchung?
-        if ( (string) ( $s['client_reference_id'] ?? '' ) !== (string) $booking->id ) return [ 'state' => 'mismatch', 'note' => 'Sitzung gehört nicht zur Buchung' ];
+        if ( (string) ( $s['client_reference_id'] ?? '' ) !== (string) $booking->id ) return [ 'state' => 'mismatch', 'note' => __( 'Sitzung gehört nicht zur Buchung', 'club-manager' ) ];
         $pay = $s['payment_status'] ?? 'unpaid';
         if ( $pay === 'paid' ) {
             if ( (int) ( $s['amount_total'] ?? -1 ) !== TB_Payments::cents( $booking ) || strtoupper( (string) ( $s['currency'] ?? '' ) ) !== TB_Payments::currency() )
-                return [ 'state' => 'mismatch', 'note' => 'Betrag/Währung weichen ab (' . ( $s['amount_total'] ?? '?' ) . ' Cent ' . ( $s['currency'] ?? '' ) . ' statt ' . TB_Payments::cents( $booking ) . ')', 'ref' => (string) ( $s['payment_intent'] ?? $sid ) ];
+                return [ 'state' => 'mismatch', 'note' => __( 'Betrag/Währung weichen ab (', 'club-manager' ) . ( $s['amount_total'] ?? '?' ) . ' Cent ' . ( $s['currency'] ?? '' ) . ' statt ' . TB_Payments::cents( $booking ) . ')', 'ref' => (string) ( $s['payment_intent'] ?? $sid ) ];
             return [ 'state' => 'paid', 'ref' => (string) ( $s['payment_intent'] ?? $sid ) ];
         }
         if ( ( $s['status'] ?? '' ) === 'expired' ) return [ 'state' => 'failed', 'note' => 'Sitzung abgelaufen' ];
@@ -85,7 +85,7 @@ class TB_Stripe {
         [ $code, $j ] = $r;
         if ( $code !== 200 ) return self::err( $code, $j );
         $name = $j['business_profile']['name'] ?? ( $j['settings']['dashboard']['display_name'] ?? ( $j['email'] ?? 'Konto' ) );
-        return '✓ Verbunden mit „' . $name . '“ – ' . ( self::test_mode() ? 'TESTMODUS (es werden keine echten Zahlungen eingezogen)' : 'Live-Modus' ) . '.';
+        return __( '✓ Verbunden mit „', 'club-manager' ) . $name . '“ – ' . ( self::test_mode() ? __( 'TESTMODUS (es werden keine echten Zahlungen eingezogen)', 'club-manager' ) : 'Live-Modus' ) . '.';
     }
 
     // ── Webhook ───────────────────────────────────────────────────────
@@ -105,11 +105,11 @@ class TB_Stripe {
         $secret = trim( (string) TB_Database::get_setting( 'stripe_webhook_secret', '' ) );
         $signed = false;
         if ( $secret !== '' ) {
-            if ( ! self::signature_ok( $payload, $headers['stripe-signature'] ?? '', $secret ) ) return [ 400, 'Signatur ungültig' ];
+            if ( ! self::signature_ok( $payload, $headers['stripe-signature'] ?? '', $secret ) ) return [ 400, __( 'Signatur ungültig', 'club-manager' ) ];
             $signed = true;
         }
         $e = json_decode( $payload, true );
-        if ( ! is_array( $e ) || empty( $e['type'] ) ) return [ 400, 'ungültig' ];
+        if ( ! is_array( $e ) || empty( $e['type'] ) ) return [ 400, __( 'ungültig', 'club-manager' ) ];
         $sid = (string) ( $e['data']['object']['id'] ?? '' );
         $bid = $sid !== '' ? TB_Payments::booking_by_ref( $sid ) : null;
         if ( ! $bid ) return [ 200, 'unbekannt' ];   // keine Buchung dieser Webseite
@@ -117,7 +117,7 @@ class TB_Stripe {
         // Ohne Signatur zählt die Meldung nur als Anstoß: bestätigt wird erst nach Abfrage bei Stripe, abgelehnt wird nichts
         if ( in_array( $type, [ 'checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.expired' ], true ) ) {
             $state = TB_Payments::finalize( (int) $bid );
-            if ( $state === 'failed' ) TB_Payments::release( (int) $bid, 'Stripe: Zahlung nicht abgeschlossen' );
+            if ( $state === 'failed' ) TB_Payments::release( (int) $bid, __( 'Stripe: Zahlung nicht abgeschlossen', 'club-manager' ) );
         } elseif ( $type === 'checkout.session.async_payment_failed' && $signed ) {
             TB_Payments::release( (int) $bid, 'Stripe: Zahlung fehlgeschlagen' );
         }

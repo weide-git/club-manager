@@ -39,12 +39,12 @@ class TB_Booking_Reminder {
             if ( ! $to && $b->user_id && ( $u = get_userdata( (int) $b->user_id ) ) ) $to = $u->user_email;
             if ( ! $to || ! is_email( $to ) ) { $wpdb->update( $t . 'tb_bookings', [ 'reminder_sent_at' => $now ], [ 'id' => $b->id ] ); continue; }   // ohne Adresse nicht erneut prüfen
 
-            $body = sprintf( "Hallo %s,\n\nerinnerst du dich? Deine Platzbuchung steht an:\n\n%s\n%s, %s–%s Uhr\n",
+            $body = sprintf( __( "Hallo %s,\n\nerinnerst du dich? Deine Platzbuchung steht an:\n\n%s\n%s, %s–%s Uhr\n", 'club-manager' ),
                 $b->guest_name ?: '', $b->court_name ?: 'Platz', date_i18n( 'l, d.m.Y', strtotime( $b->booking_date ) ), substr( $b->start_time, 0, 5 ), substr( $b->end_time, 0, 5 ) );
             if ( $b->token ) {
-                $body .= "\nKannst du nicht kommen? Bitte gib den Platz frei, damit andere ihn nutzen können:\n" . add_query_arg( [ 'tb_action' => 'cancel', 'token' => $b->token ], home_url( '/' ) ) . "\n";
+                $body .= __( "\nKannst du nicht kommen? Bitte gib den Platz frei, damit andere ihn nutzen können:\n", 'club-manager' ) . add_query_arg( [ 'tb_action' => 'cancel', 'token' => $b->token ], home_url( '/' ) ) . "\n";
             }
-            if ( wp_mail( $to, 'Erinnerung: Platzbuchung ' . date_i18n( 'd.m.', strtotime( $b->booking_date ) ) . ' ' . substr( $b->start_time, 0, 5 ) . ' Uhr', $body . "\nViele Grüße\n" . get_bloginfo( 'name' ) ) ) {
+            if ( wp_mail( $to, 'Erinnerung: Platzbuchung ' . date_i18n( 'd.m.', strtotime( $b->booking_date ) ) . ' ' . substr( $b->start_time, 0, 5 ) . ' Uhr', $body . __( "\nViele Grüße\n", 'club-manager' ) . get_bloginfo( 'name' ) ) ) {
                 $wpdb->update( $t . 'tb_bookings', [ 'reminder_sent_at' => $now ], [ 'id' => $b->id ] );
                 $sent++;
             }

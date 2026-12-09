@@ -23,6 +23,7 @@ class TB_Captcha {
      */
     public static function render() {
         if ( ! self::is_enabled() ) return '';
+        self::enqueue();   // Skript des Anbieters erst laden, wenn tatsächlich ein Captcha angezeigt wird (nicht auf jeder Seite)
         $site_key = TB_Database::get_setting('captcha_site_key', '');
 
         if ( self::provider() === 'hcaptcha' ) {

@@ -41,7 +41,7 @@ class TB_JoinForm {
             TB_PLUGIN_URL . 'public/css/frontend.css',
             [], TB_VERSION
         );
-        TB_Captcha::enqueue(); // lädt hCaptcha/reCAPTCHA-Script, falls aktiviert
+        // Das Captcha-Skript wird nicht mehr global geladen, sondern erst in TB_Captcha::render() (nur Seiten mit Formular).
     }
 
     /**
@@ -133,8 +133,8 @@ class TB_JoinForm {
         return [
             'Familienmitgliedschaft'            => 'Familie & Ehepaare',
             'Einzelmitgliedschaft - Erwachsene' => 'Erwachsene',
-            'Einzelmitgliedschaft - Studenten'  => 'Jugendliche, Schüler, Stud., Azubis Ü18',
-            'Einzelmitgliedschaft - Schüler'    => 'Jugendliche, Schüler, Stud., Azubis unter 18',
+            'Einzelmitgliedschaft - Studenten'  => __( 'Jugendliche, Schüler, Stud., Azubis Ü18', 'club-manager' ),
+            'Einzelmitgliedschaft - Schüler'    => __( 'Jugendliche, Schüler, Stud., Azubis unter 18', 'club-manager' ),
             'Fördermitgliedschaft'              => 'Passiv',
         ];
     }
@@ -558,30 +558,30 @@ class TB_JoinForm {
         $bank       = sanitize_text_field( $_POST['bank'] ?? '' );
         $membership = sanitize_text_field( $_POST['membership_type'] ?? '' );
 
-        if ( ! $first_name || ! $last_name )  wp_send_json_error(['message' => 'Bitte Vor- und Nachname angeben.']);
-        if ( ! is_email($email) )              wp_send_json_error(['message' => 'Bitte eine gültige E-Mail-Adresse angeben.']);
+        if ( ! $first_name || ! $last_name )  wp_send_json_error(['message' => __( 'Bitte Vor- und Nachname angeben.', 'club-manager' )]);
+        if ( ! is_email($email) )              wp_send_json_error(['message' => __( 'Bitte eine gültige E-Mail-Adresse angeben.', 'club-manager' )]);
         if ( empty($_POST['consent_join']) || empty($_POST['consent_sepa']) || empty($_POST['consent_dsgvo']) ) {
-            wp_send_json_error(['message' => 'Bitte alle Einverständniserklärungen bestätigen.']);
+            wp_send_json_error(['message' => __( 'Bitte alle Einverständniserklärungen bestätigen.', 'club-manager' )]);
         }
         if ( ! in_array($membership, self::membership_options(), true) ) {
-            wp_send_json_error(['message' => 'Ungültige Mitgliedschaftsart.']);
+            wp_send_json_error(['message' => __( 'Ungültige Mitgliedschaftsart.', 'club-manager' )]);
         }
         // IBAN vollständig prüfen (Prüfziffer) – ein Zahlendreher fiele sonst erst als Rücklastschrift auf
         $iban = strtoupper( preg_replace( '/\s+/', '', $iban ) );
         if ( $iban !== '' && ! TB_Security::validate_iban( $iban ) ) {
-            $why = ( strpos( $iban, 'DE' ) === 0 && strlen( $iban ) !== 22 ) ? sprintf( 'Eine deutsche IBAN hat 22 Stellen, deine Eingabe hat %d.', strlen( $iban ) ) : 'Die Prüfziffer stimmt nicht.';
-            wp_send_json_error(['message' => 'Die IBAN scheint nicht zu stimmen. ' . $why . ' Bitte noch einmal mit der Bankkarte oder dem Kontoauszug vergleichen.']);
+            $why = ( strpos( $iban, 'DE' ) === 0 && strlen( $iban ) !== 22 ) ? sprintf( __( 'Eine deutsche IBAN hat 22 Stellen, deine Eingabe hat %d.', 'club-manager' ), strlen( $iban ) ) : __( 'Die Prüfziffer stimmt nicht.', 'club-manager' );
+            wp_send_json_error(['message' => __( 'Die IBAN scheint nicht zu stimmen. ', 'club-manager' ) . $why . __( ' Bitte noch einmal mit der Bankkarte oder dem Kontoauszug vergleichen.', 'club-manager' )]);
         }
 
         // Geburtsdatum: tolerant parsen (TT.MM.JJJJ oder TT/MM/JJJJ)
         $birthdate = self::parse_birthdate( $birthdate_raw );
-        if ( ! $birthdate ) wp_send_json_error(['message' => 'Bitte ein gültiges Geburtsdatum im Format TT.MM.JJJJ angeben.']);
-        if ( $bd_prob = TB_Security::birthdate_problem( $birthdate ) ) wp_send_json_error(['message' => $bd_prob . ' Bitte das Geburtsdatum prüfen.']);
+        if ( ! $birthdate ) wp_send_json_error(['message' => __( 'Bitte ein gültiges Geburtsdatum im Format TT.MM.JJJJ angeben.', 'club-manager' )]);
+        if ( $bd_prob = TB_Security::birthdate_problem( $birthdate ) ) wp_send_json_error(['message' => $bd_prob . __( ' Bitte das Geburtsdatum prüfen.', 'club-manager' )]);
 
         // PLZ + Ort trennen ("12345 Musterstadt")
         $zip = ''; $city = $zip_city;
         if ( trim( $zip_city ) !== '' && ! preg_match('/^\d{5}\s+\S+/', trim( $zip_city ) ) ) {
-            wp_send_json_error(['message' => 'Bitte Postleitzahl (5 Ziffern) und Ort angeben, z. B. „69181 Leimen“.']);
+            wp_send_json_error(['message' => __( 'Bitte Postleitzahl (5 Ziffern) und Ort angeben, z. B. „69181 Leimen“.', 'club-manager' )]);
         }
         if ( preg_match('/^(\d{4,5})\s+(.+)$/', $zip_city, $m) ) {
             $zip  = $m[1];
@@ -645,7 +645,7 @@ class TB_JoinForm {
         ] );
 
         if ( ! $insert ) {
-            wp_send_json_error(['message' => 'Der Antrag konnte nicht gespeichert werden. Bitte versuche es später erneut.']);
+            wp_send_json_error(['message' => __( 'Der Antrag konnte nicht gespeichert werden. Bitte versuche es später erneut.', 'club-manager' )]);
         }
 
         $member_id = (int) $wpdb->insert_id;
@@ -681,11 +681,11 @@ class TB_JoinForm {
                     'city'                   => $city,
                     'birthdate'              => $f_birthdate,
                     'gender'                 => $f_gender,
-                    'membership_type'        => 'Familienmitgliedschaft (Angehöriger)',
+                    'membership_type'        => __( 'Familienmitgliedschaft (Angehöriger)', 'club-manager' ),
                     'category_id'            => $category_id,
                     'status'                 => 'pending_approval',
                     'account_holder'         => $first_name . ' ' . $last_name,
-                    'notes'                  => 'Familienmitglied zu: ' . $first_name . ' ' . $last_name,
+                    'notes'                  => __( 'Familienmitglied zu: ', 'club-manager' ) . $first_name . ' ' . $last_name,
                     'family_group_id'        => $family_group_id,
                     'approval_token'         => $f_token,
                     'approval_requested_at'  => current_time('mysql'),
@@ -717,7 +717,7 @@ class TB_JoinForm {
                 'family_group_id' => $family_group_id,
             ] );
         } catch ( \Throwable $e ) {
-            error_log( 'TB_JoinForm: Freigabe-Mail konnte nicht gesendet werden: ' . $e->getMessage() );
+            error_log( __( 'TB_JoinForm: Freigabe-Mail konnte nicht gesendet werden: ', 'club-manager' ) . $e->getMessage() );
         }
 
         if ( class_exists('TB_Security') ) TB_Security::reset_rate_limit('join_form');
@@ -738,7 +738,7 @@ class TB_JoinForm {
 
         $club_name = TB_Database::get_setting('club_name', get_bloginfo('name'));
 
-        $subject = TB_Database::get_setting('join_email_subject', 'Neuer Beitrittsantrag – Freigabe erforderlich');
+        $subject = TB_Database::get_setting('join_email_subject', __( 'Neuer Beitrittsantrag – Freigabe erforderlich', 'club-manager' ));
         $body    = TB_Database::get_setting('join_email_body', '');
 
         // Familienmitglieder-Liste für die Mail aufbereiten
@@ -797,7 +797,7 @@ class TB_JoinForm {
         remove_action( 'wp_mail_failed', $error_capture );
 
         if ( ! $sent ) {
-            $reason = $capture_error instanceof WP_Error ? $capture_error->get_error_message() : 'Unbekannter Fehler (wp_mail() gab false zurück)';
+            $reason = $capture_error instanceof WP_Error ? $capture_error->get_error_message() : __( 'Unbekannter Fehler (wp_mail() gab false zurück)', 'club-manager' );
             error_log( "TB_JoinForm: Freigabe-Mail an {$approver} konnte NICHT gesendet werden: {$reason}" );
             // Zusätzlich in der DB protokollieren, damit es im Backend sichtbar ist
             update_option( 'tb_last_mail_error', sprintf(
@@ -827,9 +827,9 @@ class TB_JoinForm {
         $member = $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$wpdb->prefix}tb_members WHERE id = %d", $member_id
         ) );
-        if ( ! $member ) return new WP_Error('not_found', 'Mitglied nicht gefunden.');
+        if ( ! $member ) return new WP_Error('not_found', __( 'Mitglied nicht gefunden.', 'club-manager' ));
         if ( $member->status !== 'pending_approval' ) {
-            return new WP_Error('wrong_status', 'Dieser Antrag wurde bereits freigegeben oder abgelehnt – eine Freigabe-Anfrage kann nur für offene Anträge erneut verschickt werden.');
+            return new WP_Error('wrong_status', __( 'Dieser Antrag wurde bereits freigegeben oder abgelehnt – eine Freigabe-Anfrage kann nur für offene Anträge erneut verschickt werden.', 'club-manager' ));
         }
 
         $token = $member->approval_token;
@@ -879,7 +879,7 @@ class TB_JoinForm {
         ] );
 
         if ( ! $sent ) {
-            return new WP_Error('send_failed', 'Freigabe-Mail konnte nicht gesendet werden (siehe Fehlerprotokoll unter Einstellungen).');
+            return new WP_Error('send_failed', __( 'Freigabe-Mail konnte nicht gesendet werden (siehe Fehlerprotokoll unter Einstellungen).', 'club-manager' ));
         }
         return true;
     }
@@ -1032,7 +1032,7 @@ class TB_JoinForm {
         if ( ! $member || ! $member->email ) return;
 
         $club_name = TB_Database::get_setting('club_name', get_bloginfo('name'));
-        $subject   = TB_Database::get_setting('welcome_email_subject', 'Willkommen im {vereinsname}!');
+        $subject   = TB_Database::get_setting('welcome_email_subject', __( 'Willkommen im {vereinsname}!', 'club-manager' ));
         $body      = TB_Database::get_setting('welcome_email_body', '');
 
         $anrede = self::build_salutation( $member );

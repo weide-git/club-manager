@@ -34,7 +34,7 @@ class TB_Ajax {
         $date     = sanitize_text_field( $_POST['date'] ?? '' );
 
         if ( ! $court_id || ! $date ) {
-            wp_send_json_error(['message' => 'Ungültige Parameter.']);
+            wp_send_json_error(['message' => __( 'Ungültige Parameter.', 'club-manager' )]);
         }
 
         $slots = TB_Courts::get_available_slots( $court_id, $date );
@@ -53,7 +53,7 @@ class TB_Ajax {
 
         $require_login = (bool) TB_Database::get_setting('require_login', 0);
         if ( $require_login && ! is_user_logged_in() ) {
-            wp_send_json_error(['message' => 'Anmeldung erforderlich.'], 401);
+            wp_send_json_error(['message' => __( 'Anmeldung erforderlich.', 'club-manager' )], 401);
         }
 
         // Captcha-Verifikation
@@ -103,7 +103,7 @@ class TB_Ajax {
             $url = TB_Payments::start( $booking_id, $providers[0] );
             if ( is_wp_error( $url ) ) {
                 // NICHT stillschweigend bestätigen: Buchung freigeben und Fehler melden
-                TB_Payments::release( $booking_id, 'Zahlung konnte nicht gestartet werden' );
+                TB_Payments::release( $booking_id, __( 'Zahlung konnte nicht gestartet werden', 'club-manager' ) );
                 wp_send_json_error([ 'message' => __('Die Zahlung konnte gerade nicht gestartet werden. Der Platz wurde nicht gebucht – bitte versuche es später noch einmal.', 'club-manager') ]);
             }
             wp_send_json_success([ 'status' => 'payment', 'checkout_url' => $url ]);
@@ -124,7 +124,7 @@ class TB_Ajax {
         if ( ! $token ) wp_send_json_error(['message' => 'Token fehlt.']);
 
         $booking = TB_Booking::get_by_token( $token );
-        if ( ! $booking ) wp_send_json_error(['message' => 'Buchung nicht gefunden.']);
+        if ( ! $booking ) wp_send_json_error(['message' => __( 'Buchung nicht gefunden.', 'club-manager' )]);
 
         // Only owner or admin can cancel
         if ( ! current_user_can('manage_options') ) {
@@ -134,7 +134,7 @@ class TB_Ajax {
         }
 
         TB_Booking::cancel( $booking->id, $token );
-        wp_send_json_success(['message' => 'Buchung storniert.']);
+        wp_send_json_success(['message' => __( 'Buchung storniert.', 'club-manager' )]);
     }
 
     /**

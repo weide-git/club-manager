@@ -90,7 +90,7 @@ class TB_Events {
         $items = self::bring_items( $ev->id ); $mine = []; $free = '';
         if ( $part ) foreach ( self::bring_rows( $part->id ) as $r ) { if ( $r->item_id ) $mine[ (int) $r->item_id ] = (string) $r->detail; else $free = (string) $r->detail; }
         $taken = self::bring_taken( $ev->id, $part ? $part->id : 0 ); global $wpdb;
-        $o = '<h2 style="font-size:17px;margin:16px 0 6px">🍽 Ich bringe mit</h2><p style="font-size:13px;color:#646970;margin:0 0 6px">Optional – so wird alles abgedeckt und nichts doppelt gebracht. Du kannst es später über deinen Link ändern.</p>';
+        $o = __( '<h2 style="font-size:17px;margin:16px 0 6px">🍽 Ich bringe mit</h2><p style="font-size:13px;color:#646970;margin:0 0 6px">Optional – so wird alles abgedeckt und nichts doppelt gebracht. Du kannst es später über deinen Link ändern.</p>', 'club-manager' );
         foreach ( $items as $it ) {
             $n = $taken[ (int) $it->id ] ?? 0; $left = (int) $it->needed > 0 ? max( 0, (int) $it->needed - $n ) : null; $isme = isset( $mine[ (int) $it->id ] ); $dis = ( $left === 0 && ! $isme );
             $already = (array) $wpdb->get_col( $wpdb->prepare( "SELECT detail FROM " . self::t( 'tb_event_bring' ) . " WHERE item_id = %d AND detail <> '' AND detail IS NOT NULL" . ( $part ? $wpdb->prepare( " AND part_id <> %d", $part->id ) : '' ) . " LIMIT 12", (int) $it->id ) );
@@ -170,7 +170,7 @@ class TB_Events {
 
     private static function info_block( $ev ) {
         $o = $ev->title . "\n" . self::when( $ev ) . ( $ev->location ? "\nOrt: " . $ev->location : '' );
-        if ( (float) $ev->fee > 0 ) $o .= "\nTeilnahmegebühr: " . self::money( $ev->fee ) . ( (int) $ev->max_party !== 1 ? ' je Person' : '' );
+        if ( (float) $ev->fee > 0 ) $o .= __( "\nTeilnahmegebühr: ", 'club-manager' ) . self::money( $ev->fee ) . ( (int) $ev->max_party !== 1 ? ' je Person' : '' );
         return $o;
     }
 
@@ -179,18 +179,18 @@ class TB_Events {
         if ( ! $part || ! $ev || ! is_email( (string) $part->email ) ) return false;
         $first = trim( explode( ' ', trim( $part->name ) )[0] ); $link = self::link( $part ); $info = self::info_block( $ev ); $club = self::club(); $pp = (int) $part->persons;
         $who = $pp > 1 ? ' für ' . $pp . ' Personen' : '';
-        $cancel = $ev->allow_cancel ? "Wenn du doch nicht kommen kannst, melde dich bitte hier ab (dann können andere nachrücken):\n{$link}" : "Wenn du doch nicht kommen kannst, melde dich bitte beim Vorstand.";
-        $br = $ev->bring_on ? self::bring_text( $part->id ) : ''; $brl = $br !== '' ? "Du bringst mit: {$br}\n\n" : '';
-        $sig = "\n\nViele Grüße\n{$club}";
+        $cancel = $ev->allow_cancel ? sprintf( __( "Wenn du doch nicht kommen kannst, melde dich bitte hier ab (dann können andere nachrücken):\n%1$s", 'club-manager' ), $link ) : __( "Wenn du doch nicht kommen kannst, melde dich bitte beim Vorstand.", 'club-manager' );
+        $br = $ev->bring_on ? self::bring_text( $part->id ) : ''; $brl = $br !== '' ? sprintf( __( "Du bringst mit: %1$s\n\n", 'club-manager' ), $br ) : '';
+        $sig = sprintf( __( "\n\nViele Grüße\n%1$s", 'club-manager' ), $club );
         switch ( $type ) {
-            case 'invite': $sub = 'Einladung: ' . $ev->title; $body = "Hallo {$first},\n\ndu bist eingeladen!\n\n{$info}\n\n" . ( $msg !== '' ? $msg . "\n\n" : '' ) . ( trim( (string) $ev->description ) !== '' ? wp_strip_all_tags( $ev->description ) . "\n\n" : '' ) . "Bitte sag uns hier kurz zu oder ab:\n{$link}" . $sig; break;
-            case 'nudge':  $sub = 'Erinnerung an deine Antwort: ' . $ev->title; $body = "Hallo {$first},\n\nwir haben noch keine Antwort von dir zu dieser Veranstaltung:\n\n{$info}\n\nBitte sag uns kurz zu oder ab:\n{$link}" . $sig; break;
-            case 'remind': $sub = 'Erinnerung: ' . $ev->title . ' am ' . wp_date( 'd.m.', strtotime( $ev->event_date ) ); $body = "Hallo {$first},\n\nwir freuen uns auf dich{$who}! Hier die Eckdaten:\n\n{$info}\n\n" . $brl . ( trim( (string) $ev->remind_note ) !== '' ? $ev->remind_note . "\n\n" : '' ) . ( $part->fee_status === 'open' ? 'Offene Teilnahmegebühr: ' . self::money( $part->fee_amount ) . "\n\n" : '' ) . $cancel . $sig; break;
-            case 'yes':    $sub = 'Zusage bestätigt: ' . $ev->title; $body = "Hallo {$first},\n\ndanke, deine Zusage{$who} ist eingetragen.\n\n{$info}\n\n" . $brl . ( $part->fee_status === 'open' ? 'Teilnahmegebühr: ' . self::money( $part->fee_amount ) . ". Zahlungsinfos bekommst du vom Verein.\n\n" : '' ) . $cancel . $sig; break;
-            case 'wait':   $sub = 'Warteliste: ' . $ev->title; $body = "Hallo {$first},\n\ndie Veranstaltung ist leider schon voll. Du stehst auf der Warteliste und bekommst automatisch Bescheid, sobald ein Platz frei wird.\n\n{$info}\n\nAbmelden von der Warteliste:\n{$link}" . $sig; break;
-            case 'promoted': $sub = 'Platz frei: ' . $ev->title; $body = "Hallo {$first},\n\ngute Nachricht: Es ist ein Platz frei geworden, du bist jetzt dabei{$who}!\n\n{$info}\n\n" . $cancel . $sig; break;
-            case 'cancel': $sub = 'Abmeldung bestätigt: ' . $ev->title; $body = "Hallo {$first},\n\ndeine Abmeldung ist eingetragen. Schade, dass du nicht dabei bist!\n\nFalls sich das ändert, kannst du dich hier wieder anmelden (solange noch Platz ist):\n{$link}" . $sig; break;
-            default:       $sub = 'Dein Link: ' . $ev->title; $body = "Hallo {$first},\n\nhier ist dein persönlicher Link zur Veranstaltung:\n\n{$info}\n\n{$link}" . $sig;
+            case 'invite': $sub = __( 'Einladung: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\ndu bist eingeladen!\n\n%2$s\n\n", 'club-manager' ), $first, $info ) . ( $msg !== '' ? $msg . "\n\n" : '' ) . ( trim( (string) $ev->description ) !== '' ? wp_strip_all_tags( $ev->description ) . "\n\n" : '' ) . sprintf( __( "Bitte sag uns hier kurz zu oder ab:\n%1$s", 'club-manager' ), $link ) . $sig; break;
+            case 'nudge':  $sub = __( 'Erinnerung an deine Antwort: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\nwir haben noch keine Antwort von dir zu dieser Veranstaltung:\n\n%2$s\n\nBitte sag uns kurz zu oder ab:\n%3$s", 'club-manager' ), $first, $info, $link ) . $sig; break;
+            case 'remind': $sub = sprintf( __( 'Erinnerung: %1$s am %2$s', 'club-manager' ), $ev->title, wp_date( 'd.m.', strtotime( $ev->event_date ) ) ); $body = sprintf( __( "Hallo %1$s,\n\nwir freuen uns auf dich%2$s! Hier die Eckdaten:\n\n%3$s\n\n", 'club-manager' ), $first, $who, $info ) . $brl . ( trim( (string) $ev->remind_note ) !== '' ? $ev->remind_note . "\n\n" : '' ) . ( $part->fee_status === 'open' ? __( 'Offene Teilnahmegebühr: ', 'club-manager' ) . self::money( $part->fee_amount ) . "\n\n" : '' ) . $cancel . $sig; break;
+            case 'yes':    $sub = __( 'Zusage bestätigt: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\ndanke, deine Zusage%2$s ist eingetragen.\n\n%3$s\n\n", 'club-manager' ), $first, $who, $info ) . $brl . ( $part->fee_status === 'open' ? __( 'Teilnahmegebühr: ', 'club-manager' ) . self::money( $part->fee_amount ) . ". " . __( "Zahlungsinfos bekommst du vom Verein.", 'club-manager' ) . "\n\n" : '' ) . $cancel . $sig; break;
+            case 'wait':   $sub = 'Warteliste: ' . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\ndie Veranstaltung ist leider schon voll. Du stehst auf der Warteliste und bekommst automatisch Bescheid, sobald ein Platz frei wird.\n\n%2$s\n\nAbmelden von der Warteliste:\n%3$s", 'club-manager' ), $first, $info, $link ) . $sig; break;
+            case 'promoted': $sub = __( 'Platz frei: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\ngute Nachricht: Es ist ein Platz frei geworden, du bist jetzt dabei%2$s!\n\n%3$s\n\n", 'club-manager' ), $first, $who, $info ) . $cancel . $sig; break;
+            case 'cancel': $sub = __( 'Abmeldung bestätigt: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\ndeine Abmeldung ist eingetragen. Schade, dass du nicht dabei bist!\n\nFalls sich das ändert, kannst du dich hier wieder anmelden (solange noch Platz ist):\n%2$s", 'club-manager' ), $first, $link ) . $sig; break;
+            default:       $sub = __( 'Dein Link: ', 'club-manager' ) . $ev->title; $body = sprintf( __( "Hallo %1$s,\n\nhier ist dein persönlicher Link zur Veranstaltung:\n\n%2$s\n\n%3$s", 'club-manager' ), $first, $info, $link ) . $sig;
         }
         return (bool) TB_Mailer::send_and_archive( $part->email, $sub, $body );
     }
@@ -244,8 +244,8 @@ class TB_Events {
     /** Feld „Anzahl Personen“: bei Höchstzahl 1 ausgeblendet, 2–10 als Auswahl, sonst (0 = unbegrenzt) als Zahlenfeld. */
     private static function persons_field( $ev, $cur ) {
         $max = (int) $ev->max_party; if ( $max === 1 ) return '';
-        if ( $max > 1 && $max <= 10 ) { $o = '<label>Anzahl Personen (mit dir)<select name="persons" class="in">'; for ( $i = 1; $i <= $max; $i++ ) $o .= '<option value="' . $i . '"' . selected( $cur, $i, false ) . '>' . $i . '</option>'; return $o . '</select></label>'; }
-        return '<label>Anzahl Personen (mit dir)<input type="number" name="persons" class="in" min="1" max="' . ( $max > 0 ? $max : 100 ) . '" value="' . max( 1, $cur ) . '"></label>';
+        if ( $max > 1 && $max <= 10 ) { $o = __( '<label>Anzahl Personen (mit dir)<select name="persons" class="in">', 'club-manager' ); for ( $i = 1; $i <= $max; $i++ ) $o .= '<option value="' . $i . '"' . selected( $cur, $i, false ) . '>' . $i . '</option>'; return $o . '</select></label>'; }
+        return __( '<label>Anzahl Personen (mit dir)<input type="number" name="persons" class="in" min="1" max="', 'club-manager' ) . ( $max > 0 ? $max : 100 ) . '" value="' . max( 1, $cur ) . '"></label>';
     }
     private static function head_card( $ev ) {
         return '<div class="card"><h1 style="font-size:24px;margin:0 0 6px">' . esc_html( $ev->title ) . '</h1><div>📅 ' . esc_html( self::when( $ev ) ) . '</div>' . ( $ev->location ? '<div>📍 ' . esc_html( $ev->location ) . '</div>' : '' )
@@ -253,17 +253,17 @@ class TB_Events {
              . ( trim( (string) $ev->description ) !== '' ? '<div style="margin-top:10px;white-space:pre-line">' . esc_html( $ev->description ) . '</div>' : '' ) . '</div>';
     }
     private static function msg( $code ) {
-        $m = [ 'yes' => [ 'ok', 'Danke, deine Zusage ist eingetragen. Eine Bestätigung kommt per Mail.' ], 'wait' => [ 'ok', 'Die Veranstaltung ist voll. Du stehst auf der Warteliste und bekommst Bescheid, sobald ein Platz frei wird.' ],
-               'declined' => [ 'ok', 'Danke für deine Antwort – schade, dass du nicht dabei bist.' ], 'cancelled' => [ 'ok', 'Du bist abgemeldet. Danke für die Info!' ],
-               'closed' => [ 'err', 'Diese Veranstaltung ist nicht mehr offen für Änderungen.' ], 'late' => [ 'err', 'Die Anmeldefrist ist leider vorbei.' ], 'nocancel' => [ 'err', 'Abmelden ist hier nicht per Link vorgesehen. Bitte melde dich beim Vorstand.' ],
-               'mail' => [ 'ok', 'Danke! Wenn die Angaben passen, haben wir dir eine Mail mit deinem persönlichen Link geschickt (auch im Spam-Ordner nachsehen).' ] ];
+        $m = [ 'yes' => [ 'ok', __( 'Danke, deine Zusage ist eingetragen. Eine Bestätigung kommt per Mail.', 'club-manager' ) ], 'wait' => [ 'ok', __( 'Die Veranstaltung ist voll. Du stehst auf der Warteliste und bekommst Bescheid, sobald ein Platz frei wird.', 'club-manager' ) ],
+               'declined' => [ 'ok', __( 'Danke für deine Antwort – schade, dass du nicht dabei bist.', 'club-manager' ) ], 'cancelled' => [ 'ok', __( 'Du bist abgemeldet. Danke für die Info!', 'club-manager' ) ],
+               'closed' => [ 'err', __( 'Diese Veranstaltung ist nicht mehr offen für Änderungen.', 'club-manager' ) ], 'late' => [ 'err', __( 'Die Anmeldefrist ist leider vorbei.', 'club-manager' ) ], 'nocancel' => [ 'err', __( 'Abmelden ist hier nicht per Link vorgesehen. Bitte melde dich beim Vorstand.', 'club-manager' ) ],
+               'mail' => [ 'ok', __( 'Danke! Wenn die Angaben passen, haben wir dir eine Mail mit deinem persönlichen Link geschickt (auch im Spam-Ordner nachsehen).', 'club-manager' ) ] ];
         return isset( $m[ $code ] ) ? '<div class="' . $m[ $code ][0] . '">' . esc_html( $m[ $code ][1] ) . '</div>' : '';
     }
 
     public static function public_page() {
         if ( ! isset( $_GET['tb_event'] ) && ! isset( $_GET['tb_events'] ) ) return;
         nocache_headers(); header( 'X-Robots-Tag: noindex, nofollow' );
-        $nf = function () { status_header( 404 ); wp_die( 'Diese Veranstaltung wurde nicht gefunden oder ist nicht mehr verfügbar.', 'Nicht gefunden', [ 'response' => 404 ] ); };
+        $nf = function () { status_header( 404 ); wp_die( __( 'Diese Veranstaltung wurde nicht gefunden oder ist nicht mehr verfügbar.', 'club-manager' ), 'Nicht gefunden', [ 'response' => 404 ] ); };
         if ( ! self::active() ) $nf();
         if ( isset( $_GET['tb_event'] ) ) self::personal_page( wp_unslash( $_GET['tb_event'] ), $nf ); else self::signup_page( wp_unslash( $_GET['tb_events'] ), $nf );
         // Standardansicht beendet hier selbst; im Website-Design wird die Seite weiter normal aufgebaut und der Shortcode gibt den Inhalt aus.
@@ -286,20 +286,20 @@ class TB_Events {
             } else $code = 'closed';
             wp_safe_redirect( add_query_arg( [ 'r' => $code ] + $extra, $me ) ); exit;
         }
-        $part = self::part( $part->id ); $o = self::msg( sanitize_key( $_GET['r'] ?? '' ) ) . ( ! empty( $_GET['bf'] ) ? '<div class="err">Mindestens einer der gewählten Beiträge war inzwischen schon vergeben und wurde nicht eingetragen.</div>' : '' ) . self::head_card( $ev ); $open = self::is_open( $ev ); $c = self::counts( $ev->id );
-        $st = [ 'yes' => '✅ Du hast zugesagt' . ( $part->persons > 1 ? ' (' . (int) $part->persons . ' Personen)' : '' ) . '.', 'wait' => '⏳ Du stehst auf der Warteliste.', 'declined' => '❌ Du hast abgesagt.', 'cancelled' => '❌ Du bist abgemeldet.', 'invited' => 'Bitte sag uns, ob du dabei bist.' ];
+        $part = self::part( $part->id ); $o = self::msg( sanitize_key( $_GET['r'] ?? '' ) ) . ( ! empty( $_GET['bf'] ) ? __( '<div class="err">Mindestens einer der gewählten Beiträge war inzwischen schon vergeben und wurde nicht eingetragen.</div>', 'club-manager' ) : '' ) . self::head_card( $ev ); $open = self::is_open( $ev ); $c = self::counts( $ev->id );
+        $st = [ 'yes' => __( '✅ Du hast zugesagt', 'club-manager' ) . ( $part->persons > 1 ? ' (' . (int) $part->persons . ' Personen)' : '' ) . '.', 'wait' => __( '⏳ Du stehst auf der Warteliste.', 'club-manager' ), 'declined' => __( '❌ Du hast abgesagt.', 'club-manager' ), 'cancelled' => __( '❌ Du bist abgemeldet.', 'club-manager' ), 'invited' => __( 'Bitte sag uns, ob du dabei bist.', 'club-manager' ) ];
         $o .= '<div class="card"><strong>' . esc_html( $part->name ) . '</strong><br>' . esc_html( $st[ $part->status ] ?? '' );
-        if ( (int) $ev->max_participants > 0 ) $o .= '<br><span style="color:#646970;font-size:14px">' . max( 0, (int) $ev->max_participants - $c['yes'] ) . ' von ' . (int) $ev->max_participants . ' Plätzen frei</span>';
+        if ( (int) $ev->max_participants > 0 ) $o .= '<br><span style="color:#646970;font-size:14px">' . max( 0, (int) $ev->max_participants - $c['yes'] ) . ' von ' . (int) $ev->max_participants . __( ' Plätzen frei</span>', 'club-manager' );
         $o .= '</div>';
-        if ( ! $open ) return self::page( $ev->title, $o . '<div class="err">Diese Veranstaltung ist abgeschlossen.</div>' );
+        if ( ! $open ) return self::page( $ev->title, $o . __( '<div class="err">Diese Veranstaltung ist abgeschlossen.</div>', 'club-manager' ) );
         $o .= '<form method="post" class="card">';
         $o .= self::persons_field( $ev, (int) $part->persons );
         $in = in_array( $part->status, [ 'yes', 'wait' ], true );
         $o .= self::bring_section( $ev, $part );
-        $o .= '<button class="btn" name="op" value="yes">' . ( $in ? 'Änderung speichern' : '✔ Ich komme' ) . '</button>';
-        if ( ! $in || $ev->allow_cancel ) $o .= '<button class="btn no" name="op" value="no">' . ( $in ? 'Abmelden' : '✖ Ich komme nicht' ) . '</button>';
-        elseif ( $in ) $o .= '<p style="font-size:14px;color:#50575e">Abmelden ist hier nicht per Link möglich – bitte beim Vorstand melden.</p>';
-        if ( $ev->signup_until && ! $in ) $o .= '<p style="font-size:13px;color:#646970">Zusagen bis ' . esc_html( wp_date( 'd.m.Y', strtotime( $ev->signup_until ) ) ) . '.</p>';
+        $o .= '<button class="btn" name="op" value="yes">' . ( $in ? __( 'Änderung speichern', 'club-manager' ) : '✔ Ich komme' ) . '</button>';
+        if ( ! $in || $ev->allow_cancel ) $o .= '<button class="btn no" name="op" value="no">' . ( $in ? 'Abmelden' : __( '✖ Ich komme nicht', 'club-manager' ) ) . '</button>';
+        elseif ( $in ) $o .= __( '<p style="font-size:14px;color:#50575e">Abmelden ist hier nicht per Link möglich – bitte beim Vorstand melden.</p>', 'club-manager' );
+        if ( $ev->signup_until && ! $in ) $o .= __( '<p style="font-size:13px;color:#646970">Zusagen bis ', 'club-manager' ) . esc_html( wp_date( 'd.m.Y', strtotime( $ev->signup_until ) ) ) . '.</p>';
         self::page( $ev->title, $o . '</form>' );
     }
 
@@ -311,12 +311,12 @@ class TB_Events {
             $P = wp_unslash( $_POST ); $v = [ 'name' => sanitize_text_field( $P['name'] ?? '' ), 'email' => sanitize_email( $P['email'] ?? '' ), 'persons' => absint( $P['persons'] ?? 1 ) ];
             $me = self::public_link( $ev );
             if ( ! empty( $P['website'] ) || ( time() - (int) ( $P['ts'] ?? 0 ) ) < 3 ) { wp_safe_redirect( add_query_arg( 'r', 'mail', $me ) ); exit; }   // Honigtopf, Mindestdauer
-            if ( ! self::rate_ok() ) $err = 'Zu viele Versuche. Bitte später noch einmal probieren.';
-            elseif ( ! self::is_open( $ev ) ) $err = 'Diese Veranstaltung ist nicht mehr offen.';
-            elseif ( $v['name'] === '' || ! is_email( $v['email'] ) ) $err = 'Bitte Name und gültige E-Mail-Adresse angeben.';
+            if ( ! self::rate_ok() ) $err = __( 'Zu viele Versuche. Bitte später noch einmal probieren.', 'club-manager' );
+            elseif ( ! self::is_open( $ev ) ) $err = __( 'Diese Veranstaltung ist nicht mehr offen.', 'club-manager' );
+            elseif ( $v['name'] === '' || ! is_email( $v['email'] ) ) $err = __( 'Bitte Name und gültige E-Mail-Adresse angeben.', 'club-manager' );
             else {
                 [ $mid ] = TB_Shifts::match_member( $v['name'], $v['email'] );
-                if ( ! $mid && ! $ev->public_guests ) $err = 'Diese Veranstaltung ist nur für Mitglieder. Bitte die E-Mail-Adresse verwenden, die beim Verein hinterlegt ist.';
+                if ( ! $mid && ! $ev->public_guests ) $err = __( 'Diese Veranstaltung ist nur für Mitglieder. Bitte die E-Mail-Adresse verwenden, die beim Verein hinterlegt ist.', 'club-manager' );
                 else {
                     $tp = self::t( 'tb_event_part' );
                     $part = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$tp} WHERE event_id = %d AND LOWER(email) = %s LIMIT 1", $ev->id, strtolower( $v['email'] ) ) );
@@ -331,14 +331,14 @@ class TB_Events {
             }
         }
         $c = self::counts( $ev->id ); $o = TB_Frontend::back_link() . ( $err ? '<div class="err">' . esc_html( $err ) . '</div>' : '' ) . self::msg( sanitize_key( $_GET['r'] ?? '' ) ) . self::head_card( $ev );
-        if ( (int) $ev->max_participants > 0 ) $o .= '<div class="card">' . ( $c['yes'] >= (int) $ev->max_participants ? 'Ausgebucht – du kannst dich auf die Warteliste setzen lassen.' : max( 0, (int) $ev->max_participants - $c['yes'] ) . ' von ' . (int) $ev->max_participants . ' Plätzen frei' ) . '</div>';
-        if ( ! self::is_open( $ev ) ) return self::page( $ev->title, $o . '<div class="err">Die Anmeldung ist beendet.</div>' );
-        if ( $ev->signup_until && $ev->signup_until < current_time( 'Y-m-d' ) ) return self::page( $ev->title, $o . '<div class="err">Die Anmeldefrist ist vorbei.</div>' );
+        if ( (int) $ev->max_participants > 0 ) $o .= '<div class="card">' . ( $c['yes'] >= (int) $ev->max_participants ? __( 'Ausgebucht – du kannst dich auf die Warteliste setzen lassen.', 'club-manager' ) : max( 0, (int) $ev->max_participants - $c['yes'] ) . ' von ' . (int) $ev->max_participants . __( ' Plätzen frei', 'club-manager' ) ) . '</div>';
+        if ( ! self::is_open( $ev ) ) return self::page( $ev->title, $o . __( '<div class="err">Die Anmeldung ist beendet.</div>', 'club-manager' ) );
+        if ( $ev->signup_until && $ev->signup_until < current_time( 'Y-m-d' ) ) return self::page( $ev->title, $o . __( '<div class="err">Die Anmeldefrist ist vorbei.</div>', 'club-manager' ) );
         $o .= '<form method="post" class="card"><h2 style="font-size:18px;margin:0 0 6px">Anmelden</h2><input type="hidden" name="op" value="signup"><input type="hidden" name="ts" value="' . time() . '"><input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">'
            . '<input class="in" name="name" placeholder="Vor- und Nachname" required value="' . esc_attr( $v['name'] ) . '"><input class="in" type="email" name="email" placeholder="E-Mail (für Bestätigung und Abmelde-Link)" required value="' . esc_attr( $v['email'] ) . '">';
         $o .= self::persons_field( $ev, max( 1, (int) $v['persons'] ) );
         $o .= self::bring_section( $ev );
-        $o .= '<p style="font-size:12px;color:#646970">Deine Angaben nutzen wir nur für diese Veranstaltung. Du bekommst eine Bestätigung mit einem Link zum Abmelden' . ( $ev->allow_cancel ? '' : ' (Abmelden bitte über den Vorstand)' ) . '.</p><button class="btn">Verbindlich anmelden</button></form>';
+        $o .= __( '<p style="font-size:12px;color:#646970">Deine Angaben nutzen wir nur für diese Veranstaltung. Du bekommst eine Bestätigung mit einem Link zum Abmelden', 'club-manager' ) . ( $ev->allow_cancel ? '' : __( ' (Abmelden bitte über den Vorstand)', 'club-manager' ) ) . '.</p><button class="btn">Verbindlich anmelden</button></form>';
         self::page( $ev->title, $o );
     }
 
@@ -362,7 +362,7 @@ class TB_Events {
         };
         switch ( $op ) {
             case 'ev_add': case 'ev_save':
-                $f = $fields(); if ( $f['title'] === '' || ! $f['event_date'] ) self::back( $eid, [ 'err' => rawurlencode( 'Bitte Titel und Datum angeben.' ) ] );
+                $f = $fields(); if ( $f['title'] === '' || ! $f['event_date'] ) self::back( $eid, [ 'err' => rawurlencode( __( 'Bitte Titel und Datum angeben.', 'club-manager' ) ) ] );
                 if ( $op === 'ev_add' ) { $f['token'] = self::new_token( 20 ); $wpdb->insert( $te, $f ); self::back( (int) $wpdb->insert_id, [ 'ok' => 1 ] ); }
                 $wpdb->update( $te, $f, [ 'id' => $eid ] ); foreach ( [ 'signup_until', 'start_time' ] as $k ) if ( $f[ $k ] === null ) $wpdb->query( $wpdb->prepare( "UPDATE {$te} SET {$k} = NULL WHERE id = %d", $eid ) );
                 self::promote( $eid ); self::back( $eid, [ 'tab' => 'settings', 'ok' => 1 ] );
@@ -383,7 +383,7 @@ class TB_Events {
             case 'p_add':
                 $mid = absint( $P['member_id'] ?? 0 ); $name = sanitize_text_field( $P['name'] ?? '' ); $email = sanitize_email( $P['email'] ?? '' );
                 if ( $mid ) { $m = $wpdb->get_row( $wpdb->prepare( "SELECT first_name, last_name, email FROM " . self::t( 'tb_members' ) . " WHERE id = %d", $mid ) ); if ( $m ) { $name = trim( $m->first_name . ' ' . $m->last_name ); $email = $email ?: (string) $m->email; } }
-                if ( $name === '' ) self::back( $eid, [ 'err' => rawurlencode( 'Bitte ein Mitglied wählen oder einen Namen eintragen.' ) ] );
+                if ( $name === '' ) self::back( $eid, [ 'err' => rawurlencode( __( 'Bitte ein Mitglied wählen oder einen Namen eintragen.', 'club-manager' ) ) ] );
                 $wpdb->insert( $tp, [ 'event_id' => $eid, 'member_id' => $mid ?: null, 'name' => mb_substr( $name, 0, 150 ), 'email' => $email ?: null, 'status' => 'invited', 'token' => self::new_token() ] );
                 $part = self::part( $wpdb->insert_id ); self::respond( $part, 'yes', absint( $P['persons'] ?? 1 ), true ); self::back( $eid, [ 'tab' => 'yes', 'ok' => 1 ] );
             case 'p_yes': case 'p_no': case 'p_wait_force':
@@ -395,14 +395,14 @@ class TB_Events {
             case 'p_att': $wpdb->update( $tp, [ 'attended' => max( 0, min( 2, absint( $P['to'] ?? 0 ) ) ) ], [ 'id' => $pid, 'event_id' => $eid ] ); self::back( $eid, [ 'tab' => $tab ] );
             case 'p_link':
                 $part = self::part( $pid ); $ev = self::event( $eid ); $ok = $part && $ev && (int) $part->event_id === $eid && self::mail( $part, $ev, 'link' );
-                self::back( $eid, [ 'tab' => $tab ] + ( $ok ? [ 'ok' => 1 ] : [ 'err' => rawurlencode( 'Mail nicht gesendet (keine E-Mail-Adresse hinterlegt?).' ) ] ) );
+                self::back( $eid, [ 'tab' => $tab ] + ( $ok ? [ 'ok' => 1 ] : [ 'err' => rawurlencode( __( 'Mail nicht gesendet (keine E-Mail-Adresse hinterlegt?).', 'club-manager' ) ) ] ) );
             case 'nudge':
                 $ids = array_map( fn( $p ) => (int) $p->id, array_filter( self::parts( $eid, 'invited' ), fn( $p ) => is_email( (string) $p->email ) ) ); self::back( $eid, [ 'tab' => 'invited', 'mails' => self::queue_mails( $eid, $ids, 'nudge' ) ] );
             case 'remind_now':
                 $ids = array_map( fn( $p ) => (int) $p->id, array_filter( self::parts( $eid, 'yes' ), fn( $p ) => is_email( (string) $p->email ) ) ); self::back( $eid, [ 'tab' => 'yes', 'mails' => self::queue_mails( $eid, $ids, 'remind' ) ] );
             case 'bi_add': case 'bi_save':
                 $f = [ 'title' => mb_substr( sanitize_text_field( $P['title'] ?? '' ), 0, 120 ), 'needed' => min( 500, absint( $P['needed'] ?? 0 ) ), 'sort_order' => (int) ( $P['sort_order'] ?? 0 ) ];
-                if ( $f['title'] === '' ) self::back( $eid, [ 'tab' => 'bring', 'err' => rawurlencode( 'Bitte eine Bezeichnung angeben.' ) ] );
+                if ( $f['title'] === '' ) self::back( $eid, [ 'tab' => 'bring', 'err' => rawurlencode( __( 'Bitte eine Bezeichnung angeben.', 'club-manager' ) ) ] );
                 if ( $op === 'bi_add' ) $wpdb->insert( self::t( 'tb_event_items' ), $f + [ 'event_id' => $eid ] ); else $wpdb->update( self::t( 'tb_event_items' ), $f, [ 'id' => absint( $P['item'] ?? 0 ), 'event_id' => $eid ] );
                 self::back( $eid, [ 'tab' => 'bring', 'ok' => 1 ] );
             case 'bi_del':
@@ -415,11 +415,11 @@ class TB_Events {
     /** CSV-Export (Excel, Semikolon, UTF-8 mit BOM). */
     public static function export() {
         if ( ! self::can() ) wp_die( 'Keine Berechtigung.', '', [ 'response' => 403 ] );
-        $ev = self::event( absint( $_GET['event'] ?? 0 ) ); if ( ! $ev ) wp_die( 'Veranstaltung nicht gefunden.' ); check_admin_referer( 'tb_events_export_' . $ev->id );
+        $ev = self::event( absint( $_GET['event'] ?? 0 ) ); if ( ! $ev ) wp_die( __( 'Veranstaltung nicht gefunden.', 'club-manager' ) ); check_admin_referer( 'tb_events_export_' . $ev->id );
         nocache_headers(); header( 'Content-Type: text/csv; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="teilnehmer-' . sanitize_file_name( $ev->title ) . '.csv"' );
         $out = fopen( 'php://output', 'w' ); fwrite( $out, "\xEF\xBB\xBF" );
         $safe = fn( $v ) => preg_match( '/^[=+\-@\t\r]/', (string) $v ) ? "'" . $v : (string) $v;
-        fputcsv( $out, [ 'Name', 'E-Mail', 'Personen', 'Status', 'Gebühr', 'Gebühr-Status', 'Anwesenheit', 'Anmerkung', 'Bringt mit' ], ';' );
+        fputcsv( $out, [ 'Name', 'E-Mail', 'Personen', 'Status', __( 'Gebühr', 'club-manager' ), __( 'Gebühr-Status', 'club-manager' ), 'Anwesenheit', 'Anmerkung', __( 'Bringt mit', 'club-manager' ) ], ';' );
         foreach ( self::parts( $ev->id ) as $p ) fputcsv( $out, [ $safe( $p->name ), $safe( $p->email ), (int) $p->persons, self::STATUS[ $p->status ] ?? $p->status, number_format( (float) $p->fee_amount, 2, ',', '' ), [ '' => '', 'open' => 'offen', 'paid' => 'bezahlt' ][ $p->fee_status ] ?? '', [ 0 => '', 1 => 'war da', 2 => 'fehlte' ][ (int) $p->attended ], $safe( $p->note ), $safe( self::bring_text( $p->id ) ) ], ';' );
         fclose( $out ); exit;
     }
@@ -427,9 +427,9 @@ class TB_Events {
     /** Anwesenheitsliste zum Ausdrucken. */
     public static function print_view() {
         if ( ! self::can() ) wp_die( 'Keine Berechtigung.', '', [ 'response' => 403 ] );
-        $ev = self::event( absint( $_GET['event'] ?? 0 ) ); if ( ! $ev ) wp_die( 'Veranstaltung nicht gefunden.' ); check_admin_referer( 'tb_events_print_' . $ev->id ); $e = 'esc_html';
+        $ev = self::event( absint( $_GET['event'] ?? 0 ) ); if ( ! $ev ) wp_die( __( 'Veranstaltung nicht gefunden.', 'club-manager' ) ); check_admin_referer( 'tb_events_print_' . $ev->id ); $e = 'esc_html';
         echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>' . $e( $ev->title ) . '</title><style>body{font-family:Arial,sans-serif;font-size:13px;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;text-align:left}.b{width:28px}@media print{.bar{display:none}}</style></head><body>'
-           . '<div class="bar"><button onclick="window.print()">🖨 Drucken</button></div><h1>' . $e( $ev->title ) . '</h1><p>' . $e( self::when( $ev ) . ( $ev->location ? ' · ' . $ev->location : '' ) ) . '</p><table><tr><th class="b">✔</th><th>Name</th><th>Personen</th><th>Gebühr</th><th>Bringt mit</th><th>Anmerkung</th></tr>';
+           . '<div class="bar"><button onclick="window.print()">🖨 Drucken</button></div><h1>' . $e( $ev->title ) . '</h1><p>' . $e( self::when( $ev ) . ( $ev->location ? ' · ' . $ev->location : '' ) ) . __( '</p><table><tr><th class="b">✔</th><th>Name</th><th>Personen</th><th>Gebühr</th><th>Bringt mit</th><th>Anmerkung</th></tr>', 'club-manager' );
         foreach ( self::parts( $ev->id, 'yes' ) as $p ) echo '<tr><td></td><td>' . $e( $p->name ) . '</td><td>' . (int) $p->persons . '</td><td>' . ( $p->fee_status === 'open' ? $e( self::money( $p->fee_amount ) . ' offen' ) : ( $p->fee_status === 'paid' ? 'bezahlt' : '' ) ) . '</td><td>' . $e( self::bring_text( $p->id ) ) . '</td><td>' . $e( (string) $p->note ) . '</td></tr>';
         echo '</table></body></html>'; exit;
     }

@@ -140,7 +140,7 @@ class TB_Security {
     }
 
     public static function sensitive_settings(): array {
-        return ['stripe_secret_key', 'stripe_webhook_secret', 'paypal_secret', 'mollie_api_key', 'ical_token', 'captcha_secret_key', 'smtp_password', 'meters_ocr_api_key', 'meters_ocr_gemini_key'];
+        return ['stripe_secret_key', 'stripe_webhook_secret', 'paypal_secret', 'mollie_api_key', 'ical_token', 'captcha_secret_key', 'smtp_password', 'meters_ocr_api_key', 'meters_ocr_gemini_key', 'meters_ocr_openai_key'];
     }
 
     // ── Rate-Limiting ─────────────────────────────────────────────
@@ -235,7 +235,7 @@ class TB_Security {
 
         // Größenlimit: 5 MB
         if ( $file['size'] > 5 * 1024 * 1024 ) {
-            return new WP_Error('too_large', 'Datei zu groß (max. 5 MB).');
+            return new WP_Error('too_large', __( 'Datei zu groß (max. 5 MB).', 'club-manager' ));
         }
 
         // MIME-Typ prüfen (Browser + Server)
@@ -251,13 +251,13 @@ class TB_Security {
         // Dateiendung prüfen
         $ext = strtolower( pathinfo($file['name'], PATHINFO_EXTENSION) );
         if ( ! in_array($ext, ['csv', 'txt'], true) ) {
-            return new WP_Error('bad_ext', 'Nur .csv oder .txt Dateien erlaubt.');
+            return new WP_Error('bad_ext', __( 'Nur .csv oder .txt Dateien erlaubt.', 'club-manager' ));
         }
 
         // PHP-Tags in CSV suchen (Code-Injection-Versuch)
         $content = file_get_contents($file['tmp_name'], false, null, 0, 1024);
         if ( preg_match('/<\?php|<\?=/i', $content) ) {
-            return new WP_Error('malicious', 'Datei enthält unzulässigen Inhalt.');
+            return new WP_Error('malicious', __( 'Datei enthält unzulässigen Inhalt.', 'club-manager' ));
         }
 
         return true;
@@ -301,8 +301,8 @@ class TB_Security {
     /** Plausibilität eines Geburtsdatums (YYYY-MM-DD): nicht in der Zukunft, nicht vor 1900. Liefert Fehlertext oder ''. */
     public static function birthdate_problem( $ymd ) {
         $ymd = (string) $ymd; if ( $ymd === '' ) return '';
-        if ( $ymd > current_time( 'Y-m-d' ) ) return 'Das Geburtsdatum liegt in der Zukunft.';
-        if ( $ymd < '1900-01-01' ) return 'Das Geburtsdatum ist vor 1900 – vermutlich ein Tippfehler im Jahr.';
+        if ( $ymd > current_time( 'Y-m-d' ) ) return __( 'Das Geburtsdatum liegt in der Zukunft.', 'club-manager' );
+        if ( $ymd < '1900-01-01' ) return __( 'Das Geburtsdatum ist vor 1900 – vermutlich ein Tippfehler im Jahr.', 'club-manager' );
         return '';
     }
 
@@ -354,12 +354,12 @@ class TB_Security {
             'is_private_event' => ! empty($post['is_private_event']) ? 1 : 0,
         ];
 
-        if ( ! $data['court_id'] ) return new WP_Error('invalid', 'Ungültiger Platz.');
-        if ( ! self::validate_date($data['booking_date']) ) return new WP_Error('invalid', 'Ungültiges Datum.');
-        if ( ! preg_match('/^\d{2}:\d{2}$/', $data['start_time']) ) return new WP_Error('invalid', 'Ungültige Startzeit.');
-        if ( ! preg_match('/^\d{2}:\d{2}$/', $data['end_time']) )   return new WP_Error('invalid', 'Ungültige Endzeit.');
-        if ( empty($data['guest_name']) )  return new WP_Error('invalid', 'Name fehlt.');
-        if ( ! is_email($data['guest_email']) ) return new WP_Error('invalid', 'Ungültige E-Mail.');
+        if ( ! $data['court_id'] ) return new WP_Error('invalid', __( 'Ungültiger Platz.', 'club-manager' ));
+        if ( ! self::validate_date($data['booking_date']) ) return new WP_Error('invalid', __( 'Ungültiges Datum.', 'club-manager' ));
+        if ( ! preg_match('/^\d{2}:\d{2}$/', $data['start_time']) ) return new WP_Error('invalid', __( 'Ungültige Startzeit.', 'club-manager' ));
+        if ( ! preg_match('/^\d{2}:\d{2}$/', $data['end_time']) )   return new WP_Error('invalid', __( 'Ungültige Endzeit.', 'club-manager' ));
+        if ( empty($data['guest_name']) )  return new WP_Error('invalid', __( 'Name fehlt.', 'club-manager' ));
+        if ( ! is_email($data['guest_email']) ) return new WP_Error('invalid', __( 'Ungültige E-Mail.', 'club-manager' ));
 
         // Startzeit < Endzeit
         if ( strtotime($data['start_time']) >= strtotime($data['end_time']) ) {

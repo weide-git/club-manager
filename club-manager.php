@@ -2,7 +2,7 @@
 /**
  * Plugin Name:  Club Manager
  * Description:  Vereinsverwaltung für Sportvereine jeder Sportart: Platz-/Anlagenbuchung, Mitgliederverwaltung, Beiträge, Arbeitsstunden, SEPA-Export, E-Mail an Mitglieder, iCal, Stripe/PayPal und Kiosk-Display.
- * Version:      2.98.0
+ * Version:      2.99.4
  * Requires PHP: 8.0
  * Requires at least: 6.0
  * Author:       weide-git
@@ -30,7 +30,7 @@ if ( defined( 'TB_PLUGIN_FILE' ) ) {
     return;
 }
 
-define( 'TB_VERSION',     '2.98.0' );
+define( 'TB_VERSION',     '2.99.4' );
 define( 'TB_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'TB_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'TB_PLUGIN_FILE', __FILE__ );
@@ -85,6 +85,7 @@ spl_autoload_register( function( $class ) {
         'TB_Work_Reminder' => 'includes/class-tb-work-reminder.php',
         'TB_Invoice_Reader' => 'includes/class-tb-invoice-reader.php',
         'TB_Bank_AI' => 'includes/class-tb-bank-ai.php',
+        'TB_Blogpost' => 'includes/class-tb-blogpost.php',
         'TB_BSB'          => 'includes/class-tb-bsb.php',
         'TB_Bank'         => 'includes/class-tb-bank.php',
         'TB_Dunning'      => 'includes/class-tb-dunning.php',
@@ -196,6 +197,7 @@ add_action( 'plugins_loaded', function() {
     TB_Minutes::init();
     TB_Documents::init();
     TB_Inbox::init();
+    TB_Blogpost::init();
     // (plugins_loaded läuft lange vor wp_enqueue_scripts). Stattdessen rufen
     // TB_Shortcodes::enqueue() und TB_JoinForm::enqueue_assets() es jeweils
     // korrekt innerhalb ihres eigenen wp_enqueue_scripts-Hooks auf.

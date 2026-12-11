@@ -1,4 +1,4 @@
-# Club Manager – WordPress Plugin v2.98.0
+# Club Manager – WordPress Plugin v2.99.4
 
 Vollständiges Vereinsverwaltungs- und Buchungssystem für Sportvereine jeder Sportart (WordPress).
 
@@ -144,6 +144,9 @@ Mitgelieferte Bibliotheken (`assets/vendor/`): FullCalendar, Chart.js und qrcode
 ## Sprachen
 
 Quellsprache ist Deutsch. Eine englische Übersetzung (en_US, en_GB, en_CA, en_AU) für Formulare, Kalender und E-Mails liegt in `languages/`; Vorlage: `club-manager.pot`. Einstellung: Technik → Sprache (Automatisch / Deutsch / English).
+
+## Blogbeiträge aus Mails (optional)
+Im Posteingang: „Als Blogbeitrag“ → prüfen/bearbeiten → Entwurf speichern oder veröffentlichen. Optional überarbeitet die KI den Text zu einem lesbaren Beitrag (nur Vorschlag). Module „Posteingang: Mail als Blogbeitrag“ und „Blogbeitrag: Text per KI überarbeiten“, standardmäßig aus.
 
 ## KI-Hilfen (optional)
 

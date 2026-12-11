@@ -463,7 +463,7 @@ class TB_Admin {
         $keys[] = 'welcome_email_subject';
         $keys[] = 'welcome_email_body';
         $keys[] = 'bulk_email_signature';
-        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang', 'form_style', 'form_accent', 'form_border', 'form_radius' ] as $k ) $keys[] = $k;
+        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang', 'form_style', 'form_accent', 'form_border', 'form_radius', 'blog_category', 'blog_ai_provider', 'blog_ai_tone' ] as $k ) $keys[] = $k;
         $settings = [];
         foreach ($keys as $k) $settings[$k] = TB_Database::get_setting($k, '');
         include TB_PLUGIN_DIR . 'admin/views/settings.php';

@@ -1629,6 +1629,19 @@ Für den Kassierer gibt es vier KI-Funktionen. Alle sind **standardmäßig aus**
 
 **Datenschutz:** Belege und Kontobewegungen enthalten Namen und manchmal Bankdaten. Bei einem Cloud-Anbieter werden sie dorthin übertragen; das gehört in die Datenschutzerklärung. Der **kostenlose Gemini-Tarif** erlaubt Google, die Daten zur Verbesserung seiner Dienste zu nutzen, auch mit menschlicher Prüfung – dafür keine Belege mit privaten Daten Dritter verwenden. Besser: ein bezahlter Zugang oder ein **eigener Server**. Dafür gibt es unter *Zählerstände → Einstellungen* den Anbieter „Eigener Server (OpenAI-kompatibel, z. B. Ollama)“ mit Adresse und Modell (mit Bilderkennung, z. B. qwen2.5vl); die Auswertung läuft ohne Grafikkarte langsam, nichts verlässt den Verein. Im Kassenbuch kannst du unter *Einstellungen → KI-Hilfen* einen anderen Anbieter wählen als für die Zählerfotos.
 
+# Mails als Blogbeitrag veröffentlichen (optional)
+
+Aus einer Mail im Posteingang kann ein Beitrag für die Vereinswebsite werden. Die Funktion ist standardmäßig **aus**; sie wird unter *Module* mit „Posteingang: Mail als Blogbeitrag“ eingeschaltet (die KI-Überarbeitung separat mit „Blogbeitrag: Text per KI überarbeiten“).
+
+**So geht's**
+
+1. Im Posteingang bei der Mail auf **📝 Blog** bzw. **Als Blogbeitrag** klicken.
+2. Titel, Text, Kurztext und Kategorie prüfen und anpassen. Bilder aus der Mail sind schon im Text; Bild-Anhänge lassen sich per Häkchen anfügen. Das erste Bild wird das Beitragsbild.
+3. Optional **🤖 Mit KI überarbeiten**: Die KI macht daraus einen lesbaren Beitrag mit Titel und Kurztext. Das ist nur ein Vorschlag – Termine, Orte und Zeiten bitte prüfen.
+4. **Als Entwurf speichern** (zum Weiterbearbeiten im WordPress-Editor) oder **Veröffentlichen** (mit Rückfrage).
+
+Es wird nie automatisch veröffentlicht. Für die KI-Überarbeitung wird der Mailtext ohne Bilder an den gewählten KI-Anbieter gesendet; für Vertrauliches einen eigenen Server wählen. Anbieter, Tonfall und Standard-Kategorie stehen unten bei den Posteingang-Einstellungen.
+
 # Erscheinungsbild von Formularen und Kalender
 
 Damit Beitrittsformular, Buchung, Mängel- und Stundenmeldung zum Design deiner Website passen, gibt es unter **Club Manager → Einstellungen → Technik → Erscheinungsbild** vier Einstellungen:

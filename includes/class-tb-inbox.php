@@ -188,7 +188,7 @@ class TB_Inbox {
     }
 
     /** Eingebettetes Bild in die Mediathek kopieren (einmal je Bild) und dessen öffentliche Adresse liefern. */
-    private static function publish_inline( $media_id, $row ) {
+    public static function publish_inline( $media_id, $row ) {
         $m = TB_Media::get( $media_id );
         if ( ! $m || $m->owner_type !== 'inbox_inline' || (int) $m->owner_id !== (int) $row->id ) return '';
         $done = get_option( 'tb_inbox_pub_' . $media_id );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:  Club Manager
  * Description:  Vereinsverwaltung für Sportvereine jeder Sportart: Platz-/Anlagenbuchung, Mitgliederverwaltung, Beiträge, Arbeitsstunden, SEPA-Export, E-Mail an Mitglieder, iCal, Stripe/PayPal und Kiosk-Display.
- * Version:      2.99.4
+ * Version:      2.99.9
  * Requires PHP: 8.0
  * Requires at least: 6.0
  * Author:       weide-git
@@ -30,7 +30,7 @@ if ( defined( 'TB_PLUGIN_FILE' ) ) {
     return;
 }
 
-define( 'TB_VERSION',     '2.99.4' );
+define( 'TB_VERSION',     '2.99.9' );
 define( 'TB_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'TB_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'TB_PLUGIN_FILE', __FILE__ );

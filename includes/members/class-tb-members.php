@@ -1874,15 +1874,25 @@ class TB_Members {
             $multi = $r->count > 1;
             $e2e   = $multi ? substr( 'TB-' . $r->ids[0] . 'x' . $r->count, 0, 35 ) : ( $r->end_to_end ?? ( 'TB-' . $r->id ) );
             $rmt   = $multi ? $rmt_info . ' (' . implode( ', ', array_unique( $r->names ) ) . ')' : $rmt_info;
+            // Pflichtwerte absichern: leere Elemente (z. B. leerer Name oder Verwendungszweck) lehnt die Bank als „invaliden Wert“ ab
+            $mid  = substr( trim( (string) ( $r->sepa_mandate ?? '' ) ), 0, 35 );   // Mandatsreferenz unverändert übernehmen
+            if ( trim( $mid ) === '' ) $mid = 'M' . (int) $r->member_id;
+            $sgn  = (string) ( $r->sepa_signed ?? '' );
+            if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $sgn ) || $sgn === '0000-00-00' ) $sgn = $exec_date;
+            $dn   = TB_Security::sepa_text( $r->account_holder ?: $r->member_name );
+            if ( $dn === '' ) $dn = TB_Security::sepa_text( $r->member_name );
+            if ( $dn === '' ) $dn = 'Mitglied ' . (int) $r->member_id;
+            $ust  = TB_Security::sepa_text( $rmt, 140 );
+            if ( $ust === '' ) $ust = 'Mitgliedsbeitrag';
             $xml .= "<DrctDbtTxInf>\n";
             $xml .= "<PmtId><EndToEndId>" . htmlspecialchars( $e2e ) . "</EndToEndId></PmtId>\n";
             $xml .= "<InstdAmt Ccy=\"EUR\">" . number_format((float)$r->amount,2,'.','') . "</InstdAmt>\n";
-            $xml .= "<DrctDbtTx><MndtRltdInf><MndtId>" . htmlspecialchars($r->sepa_mandate ?: 'M'.$r->member_id) . "</MndtId>";
-            $xml .= "<DtOfSgntr>" . htmlspecialchars((string)($r->sepa_signed ?: $exec_date)) . "</DtOfSgntr></MndtRltdInf></DrctDbtTx>\n";
+            $xml .= "<DrctDbtTx><MndtRltdInf><MndtId>" . htmlspecialchars( $mid ) . "</MndtId>";
+            $xml .= "<DtOfSgntr>" . htmlspecialchars( $sgn ) . "</DtOfSgntr></MndtRltdInf></DrctDbtTx>\n";
             $xml .= "<DbtrAgt>" . $agent( $r->bic ) . "</DbtrAgt>\n";
-            $xml .= "<Dbtr><Nm>" . htmlspecialchars(TB_Security::sepa_text($r->account_holder ?: $r->member_name)) . "</Nm></Dbtr>\n";
-            $xml .= "<DbtrAcct><Id><IBAN>" . preg_replace('/\s+/','',(string)($r->iban ?? '')) . "</IBAN></Id></DbtrAcct>\n";
-            $xml .= "<RmtInf><Ustrd>" . htmlspecialchars(TB_Security::sepa_text($rmt, 140)) . "</Ustrd></RmtInf>\n";
+            $xml .= "<Dbtr><Nm>" . htmlspecialchars( $dn ) . "</Nm></Dbtr>\n";
+            $xml .= "<DbtrAcct><Id><IBAN>" . strtoupper( preg_replace('/\s+/','',(string)($r->iban ?? '')) ) . "</IBAN></Id></DbtrAcct>\n";
+            $xml .= "<RmtInf><Ustrd>" . htmlspecialchars( $ust ) . "</Ustrd></RmtInf>\n";
             $xml .= "</DrctDbtTxInf>\n";
         }
 
@@ -1957,21 +1967,21 @@ class TB_Members {
     }
 
     /** Probedatei: gleicher Inhalt wie der echte Export, aber nicht archiviert und nichts markiert. */
-    public static function export_sepa_probe_xml( $type, $year ) {
+    public static function export_sepa_probe_xml( $type, $year, $format = '' ) {
         [ $in ] = self::sepa_candidates( $type, $year );
         $rmt = TB_Database::get_setting( 'sepa_creditor_name', get_bloginfo( 'name' ) ) . ( $type === 'arbeitsstunden' ? " Arbeitsstunden {$year}" : " Mitgliedsbeitrag {$year}" );
-        return self::build_sepa_pain008( $in, 'TCG-PROBE-' . date( 'Ymd-His' ), $rmt );
+        return self::build_sepa_pain008( $in, 'TCG-PROBE-' . date( 'Ymd-His' ), $rmt, in_array( $format, [ '001.08', '003.02' ], true ) ? [ 'format' => $format ] : [] );
     }
 
     /** Export aus dem Archiv erneut erzeugen – gleicher Inhalt, gleiche Nachrichten-ID (die Bank erkennt eine doppelt eingereichte Datei). */
-    public static function rebuild_sepa_export( $export_id ) {
+    public static function rebuild_sepa_export( $export_id, $format = '' ) {
         global $wpdb;
         $e = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tb_sepa_exports WHERE id = %d", $export_id ) );
         if ( ! $e || $e->withdrawn_at ) return new WP_Error( 'export', 'Export nicht gefunden oder zurückgenommen.' );
         $recs = $e->type === 'arbeitsstunden' ? self::get_work_hours_dues( [ 'year' => $e->year ] ) : self::get_fee_records( [ 'year' => $e->year ] );
         $recs = array_values( array_filter( $recs, fn( $r ) => (int) ( $r->sepa_export_id ?? 0 ) === (int) $e->id ) );
         $rmt = TB_Database::get_setting( 'sepa_creditor_name', get_bloginfo( 'name' ) ) . ( $e->type === 'arbeitsstunden' ? " Arbeitsstunden {$e->year}" : " Mitgliedsbeitrag {$e->year}" );
-        return self::build_sepa_pain008( $recs, $e->message_id, $rmt ) + [ 'export' => $e ];
+        return self::build_sepa_pain008( $recs, $e->message_id, $rmt, in_array( $format, [ '001.08', '003.02' ], true ) ? [ 'format' => $format ] : [] ) + [ 'export' => $e ];
     }
 
     /** Export zurücknehmen (z. B. Bank hat die Datei abgelehnt): Posten werden wieder für einen neuen Export frei. */

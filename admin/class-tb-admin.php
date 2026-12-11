@@ -1425,13 +1425,22 @@ class TB_Admin {
     }
 
     /** Probedatei (nicht archiviert, nichts markiert). */
+    /** Bricht SEPA-Export/Probedatei mit klarer Meldung ab, wenn Gläubigerdaten (Gläubiger-ID, Name, IBAN) fehlen. */
+    private function sepa_guard_creditor( $type, $year ) {
+        $p = TB_Members::sepa_creditor_problems(); if ( ! $p ) return;
+        wp_safe_redirect( add_query_arg( [ 'page' => 'tennis-fees', 'tab' => $type === 'arbeitsstunden' ? 'work' : 'fees', 'year' => (int) $year, 'probe' => $type,
+            'sepa_msg' => rawurlencode( 'Es fehlen Angaben des Vereins: ' . implode( ', ', $p ) . '. Bitte unter Einstellungen → SEPA eintragen.' ) ], admin_url( 'admin.php' ) ) ); exit;
+    }
+
     public function sepa_probe_download() {
         check_admin_referer( 'tb_export' );
         if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Keine Berechtigung' );
         $type = ( $_GET['type'] ?? '' ) === 'arbeitsstunden' ? 'arbeitsstunden' : 'beitrag'; $year = absint( $_GET['year'] ?? date( 'Y' ) );
-        $b = TB_Members::export_sepa_probe_xml( $type, $year );
+        $this->sepa_guard_creditor( $type, $year );
+        $fmt = sanitize_text_field( wp_unslash( $_GET['format'] ?? '' ) );
+        $b = TB_Members::export_sepa_probe_xml( $type, $year, $fmt );
         nocache_headers(); header( 'Content-Type: application/xml; charset=UTF-8' );
-        header( 'Content-Disposition: attachment; filename="PROBE-sepa-' . $type . '-' . $year . '.xml"' );
+        header( 'Content-Disposition: attachment; filename="PROBE-sepa-' . $type . '-' . $year . ( preg_match( '/^\d{3}\.\d{2}$/', $fmt ) ? '-pain008-' . str_replace( '.', '_', $fmt ) : '' ) . '.xml"' );
         echo $b['xml']; exit;
     }
 
@@ -1439,10 +1448,11 @@ class TB_Admin {
     public function sepa_redownload() {
         check_admin_referer( 'tb_export' );
         if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Keine Berechtigung' );
-        $b = TB_Members::rebuild_sepa_export( absint( $_GET['export_id'] ?? 0 ) );
+        $fmt = sanitize_text_field( wp_unslash( $_GET['format'] ?? '' ) );
+        $b = TB_Members::rebuild_sepa_export( absint( $_GET['export_id'] ?? 0 ), $fmt );
         if ( is_wp_error( $b ) ) wp_die( esc_html( $b->get_error_message() ) );
         nocache_headers(); header( 'Content-Type: application/xml; charset=UTF-8' );
-        header( 'Content-Disposition: attachment; filename="sepa-' . $b['export']->type . '-' . $b['export']->year . '-export' . (int) $b['export']->id . '.xml"' );
+        header( 'Content-Disposition: attachment; filename="sepa-' . $b['export']->type . '-' . $b['export']->year . '-export' . (int) $b['export']->id . ( preg_match( '/^\d{3}\.\d{2}$/', $fmt ) ? '-pain008-' . str_replace( '.', '_', $fmt ) : '' ) . '.xml"' );
         echo $b['xml']; exit;
     }
 
@@ -1471,6 +1481,7 @@ class TB_Admin {
         if ( ! current_user_can('manage_options') ) wp_die('Keine Berechtigung');
         $year = absint($_GET['year'] ?? date('Y'));
         if ( ! TB_Members::sepa_candidates( 'beitrag', $year )[0] ) { wp_safe_redirect( add_query_arg( [ 'page' => 'tennis-fees', 'tab' => 'fees', 'year' => $year, 'probe' => 'beitrag', 'sepa_msg' => rawurlencode( 'Keine neuen Beiträge zum Einziehen – nichts exportiert.' ) ], admin_url( 'admin.php' ) ) ); exit; }
+        $this->sepa_guard_creditor( 'beitrag', $year );
         $xml  = TB_Members::export_sepa_beitrag_xml($year);
         header('Content-Type: application/xml; charset=UTF-8');
         header('Content-Disposition: attachment; filename="sepa-jahresbeitrag-'.$year.'.xml"');
@@ -1483,6 +1494,7 @@ class TB_Admin {
         if ( ! current_user_can('manage_options') ) wp_die('Keine Berechtigung');
         $year = absint($_GET['year'] ?? date('Y'));
         if ( ! TB_Members::sepa_candidates( 'arbeitsstunden', $year )[0] ) { wp_safe_redirect( add_query_arg( [ 'page' => 'tennis-fees', 'tab' => 'work', 'year' => $year, 'probe' => 'arbeitsstunden', 'sepa_msg' => rawurlencode( 'Keine neuen Arbeitsstunden-Posten zum Einziehen – nichts exportiert.' ) ], admin_url( 'admin.php' ) ) ); exit; }
+        $this->sepa_guard_creditor( 'arbeitsstunden', $year );
         $xml  = TB_Members::export_sepa_arbeitsstunden_xml($year);
         header('Content-Type: application/xml; charset=UTF-8');
         header('Content-Disposition: attachment; filename="sepa-arbeitsstunden-'.$year.'.xml"');

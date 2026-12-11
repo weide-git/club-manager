@@ -334,6 +334,9 @@ $detail_type = sanitize_text_field($_GET['export_type'] ?? '');
     <?php else: ?>
     <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tb_sepa_redownload&export_id=' . (int) $tb_ex->id ), 'tb_export' ) ); ?>">⬇ <?php _e('Datei erneut herunterladen','club-manager'); ?></a>
+        <?php foreach ( [ '001.08' => 'pain.008.001.08 (neu)', '003.02' => 'pain.008.003.02 (alt, DK)' ] as $tb_f => $tb_fl ): ?>
+        <a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tb_sepa_redownload&export_id=' . (int) $tb_ex->id . '&format=' . $tb_f ), 'tb_export' ) ); ?>">⬇ <?php echo esc_html( $tb_fl ); ?></a>
+        <?php endforeach; ?>
         <form method="post" action="<?php echo esc_url( admin_url('admin-post.php') ); ?>" style="display:inline" onsubmit="return confirm(<?php echo esc_attr( wp_json_encode( __('Export zurücknehmen? Nur tun, wenn die Bank die Datei NICHT ausgeführt hat (z. B. abgelehnt). Die Posten werden wieder frei und können neu exportiert werden.','club-manager') ) ); ?>)"><?php wp_nonce_field( 'tb_sepa_withdraw_' . (int) $tb_ex->id ); ?><input type="hidden" name="action" value="tb_sepa_withdraw"><input type="hidden" name="export_id" value="<?php echo (int) $tb_ex->id; ?>"><input type="hidden" name="year" value="<?php echo (int) $year; ?>"><button class="button"><?php _e('Export zurücknehmen (Bank hat abgelehnt)','club-manager'); ?></button></form>
         <span class="description"><?php printf( esc_html__('Nachrichten-ID %s – beim erneuten Herunterladen gleich, damit die Bank eine doppelt eingereichte Datei erkennt.','club-manager'), '<code>' . esc_html( $tb_ex->message_id ) . '</code>' ); ?></span></p>
     <?php endif; endif; ?>

@@ -386,8 +386,9 @@
 /* Form */
 .tb-field { margin-bottom: 14px; }
 .tb-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-.tb-field input,
-.tb-field textarea {
+body:not(.tb-style-theme) .tb-field input,
+body:not(.tb-style-theme) .tb-field select,
+body:not(.tb-style-theme) .tb-field textarea {
     width: 100%;
     padding: 9px 12px;
     border: 1.5px solid var(--tb-border);
@@ -398,8 +399,9 @@
     transition: border-color .15s;
     background: #fff;
 }
-.tb-field input:focus,
-.tb-field textarea:focus {
+body:not(.tb-style-theme) .tb-field input:focus,
+body:not(.tb-style-theme) .tb-field select:focus,
+body:not(.tb-style-theme) .tb-field textarea:focus {
     border-color: var(--tb-green);
     outline: none;
     box-shadow: 0 0 0 3px rgba(45,106,63,.1);

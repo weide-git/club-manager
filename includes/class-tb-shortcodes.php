@@ -77,6 +77,18 @@ class TB_Shortcodes {
             TB_PLUGIN_URL . 'public/css/frontend.css',
             [], TB_VERSION
         );
+        // Erscheinungsbild (Einstellungen → Technik → Erscheinungsbild): Akzent-/Rahmenfarbe, Rundung
+        $hex = function ( $k ) { $v = (string) TB_Database::get_setting( $k, '' ); return preg_match( '/^#[0-9a-fA-F]{6}$/', $v ) ? strtolower( $v ) : ''; };
+        $acc = $hex( 'form_accent' ); $bor = $hex( 'form_border' ); $rad = TB_Database::get_setting( 'form_radius', '' );
+        $css = '';
+        if ( $acc ) {
+            $r = hexdec( substr( $acc, 1, 2 ) ); $g = hexdec( substr( $acc, 3, 2 ) ); $b = hexdec( substr( $acc, 5, 2 ) );
+            $dark = sprintf( '#%02x%02x%02x', (int) ( $r * .75 ), (int) ( $g * .75 ), (int) ( $b * .75 ) );
+            $css .= ':root{--tb-green:' . $acc . ';--tb-green-dark:' . $dark . ';}body .tb-field input:focus,body .tb-field textarea:focus{box-shadow:0 0 0 3px rgba(' . $r . ',' . $g . ',' . $b . ',.15)}';
+        }
+        if ( $bor ) $css .= ':root{--tb-border:' . $bor . ';}';
+        if ( $rad !== '' && is_numeric( $rad ) ) { $rad = max( 0, min( 30, (int) $rad ) ); $css .= '.tb-btn,.tb-field input,.tb-field select,.tb-field textarea,.tb-family-section{border-radius:' . $rad . 'px}'; }
+        if ( $css ) wp_add_inline_style( 'tb-frontend', $css );
         // Captcha-Skript: nicht global, sondern erst in TB_Captcha::render() (nur Seiten mit Captcha-Feld)
         wp_enqueue_script(
             'tb-frontend',

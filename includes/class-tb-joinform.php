@@ -339,33 +339,16 @@ class TB_JoinForm {
         .tb-join-form label { font-weight: 700; }
         .tb-checkbox-field span { font-size: 14px; line-height: 1.5; }
         .tb-join-success { text-align: center; padding: 20px; }
-        .tb-family-section {
-            background: var(--tb-light, #f8f6f2);
-            border: 1px solid var(--tb-border, #ddd8cf);
-            border-radius: 8px;
-            padding: 14px 16px;
-        }
-        .tb-family-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr auto;
-            gap: 8px;
-            align-items: end;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px dashed var(--tb-border, #ddd8cf);
-        }
-        .tb-family-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .tb-family-row label { font-size: 11px; font-weight: 600; color: var(--tb-gray, #6b7280); display: block; margin-bottom: 3px; }
-        .tb-family-row input { width: 100%; padding: 7px 9px; border: 1.5px solid var(--tb-border, #ddd8cf); border-radius: 6px; font-size: 13px; box-sizing: border-box; }
-        .tb-family-remove {
-            background: #fee2e2; color: #991b1b; border: none; border-radius: 6px;
-            width: 30px; height: 30px; cursor: pointer; font-size: 16px; line-height: 1;
-        }
-        @media (max-width: 560px) {
-            .tb-family-row { grid-template-columns: 1fr 1fr; }
-            .tb-family-row .tb-fam-bdate { grid-column: span 2; }
-            .tb-family-remove { grid-column: span 2; width: 100%; height: 32px; }
-        }
+        /* Weitere Personen: gleiche Felder und Beschriftungen wie der übrige Antrag, nur ohne eigenen Kasten */
+        .tb-family-section { background: none; border: 0; padding: 0; }
+        .tb-family-row { margin: 0 0 6px; padding-top: 14px; border-top: 1px solid var(--tb-border, #ddd8cf); }
+        .tb-family-row:first-child { border-top: 0; padding-top: 0; }
+        .tb-family-row .tb-fam-name { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .tb-family-row .tb-field { margin-bottom: 14px; }
+        .tb-family-row .tb-fam-title { font-weight: 700; margin: 0 0 8px; }
+        .tb-family-remove { background: none; border: 0; padding: 0; margin: 0 0 8px; color: var(--tb-gray, #6b7280); text-decoration: underline; cursor: pointer; font-size: 13px; font-family: inherit; }
+        .tb-family-remove:hover { color: #b32d2e; }
+        @media (max-width: 560px) { .tb-family-row .tb-fam-name { grid-template-columns: 1fr; gap: 0; } }
         </style>
 
         <?php echo TB_Security::email_typo_script('tb-j-email'); ?>
@@ -423,20 +406,22 @@ class TB_JoinForm {
                 row.className = 'tb-family-row';
                 row.dataset.idx = idx;
                 row.innerHTML =
-                    '<div><label><?php echo esc_js(__('Vorname','club-manager')); ?></label>' +
-                    '<input type="text" name="family[' + idx + '][first_name]" placeholder="<?php echo esc_js(__('Vorname','club-manager')); ?>"></div>' +
-                    '<div><label><?php echo esc_js(__('Nachname','club-manager')); ?></label>' +
-                    '<input type="text" name="family[' + idx + '][last_name]" placeholder="<?php echo esc_js(__('Nachname','club-manager')); ?>"></div>' +
-                    '<div class="tb-fam-bdate"><label><?php echo esc_js(__('Geburtsdatum','club-manager')); ?></label>' +
+                    '<p class="tb-fam-title"><?php echo esc_js(__('Weitere Person','club-manager')); ?> ' + idx + '</p>' +
+                    '<div class="tb-fam-name">' +
+                    '<div class="tb-field"><label><?php echo esc_js(__('Vorname','club-manager')); ?></label>' +
+                    '<input type="text" name="family[' + idx + '][first_name]"></div>' +
+                    '<div class="tb-field"><label><?php echo esc_js(__('Nachname','club-manager')); ?></label>' +
+                    '<input type="text" name="family[' + idx + '][last_name]"></div></div>' +
+                    '<div class="tb-field"><label><?php echo esc_js(__('Geburtsdatum (TT.MM.JJJJ)','club-manager')); ?></label>' +
                     '<input type="text" name="family[' + idx + '][birthdate]" placeholder="TT.MM.JJJJ" pattern="\\d{2}\\.\\d{2}\\.\\d{4}"></div>' +
-                    '<div><label><?php echo esc_js(__('Geschlecht','club-manager')); ?></label>' +
+                    '<div class="tb-field"><label><?php echo esc_js(__('Geschlecht','club-manager')); ?></label>' +
                     '<select name="family[' + idx + '][gender]">' +
                     '<option value="">—</option>' +
                     '<option value="m"><?php echo esc_js(__('Männlich','club-manager')); ?></option>' +
                     '<option value="f"><?php echo esc_js(__('Weiblich','club-manager')); ?></option>' +
                     '<option value="d"><?php echo esc_js(__('Divers','club-manager')); ?></option>' +
                     '</select></div>' +
-                    '<button type="button" class="tb-family-remove" aria-label="<?php echo esc_js(__('Entfernen','club-manager')); ?>">✕</button>';
+                    '<button type="button" class="tb-family-remove"><?php echo esc_js(__('Person entfernen','club-manager')); ?></button>';
 
                 row.querySelector('.tb-family-remove').addEventListener('click', function(){
                     row.remove();

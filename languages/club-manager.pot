@@ -1950,3 +1950,9 @@ msgstr ""
 msgid "Stornieren"
 msgstr ""
 
+msgid "Person entfernen"
+msgstr ""
+
+msgid "Geburtsdatum (TT.MM.JJJJ)"
+msgstr ""
+

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:  Club Manager
  * Description:  Vereinsverwaltung für Sportvereine jeder Sportart: Platz-/Anlagenbuchung, Mitgliederverwaltung, Beiträge, Arbeitsstunden, SEPA-Export, E-Mail an Mitglieder, iCal, Stripe/PayPal und Kiosk-Display.
- * Version:      2.97.0
+ * Version:      2.98.0
  * Requires PHP: 8.0
  * Requires at least: 6.0
  * Author:       weide-git
@@ -30,7 +30,7 @@ if ( defined( 'TB_PLUGIN_FILE' ) ) {
     return;
 }
 
-define( 'TB_VERSION',     '2.97.0' );
+define( 'TB_VERSION',     '2.98.0' );
 define( 'TB_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'TB_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'TB_PLUGIN_FILE', __FILE__ );
@@ -131,6 +131,9 @@ register_deactivation_hook( __FILE__, function() {
 });
 
 // ── Bootstrap ────────────────────────────────────────────────
+// „Formular-Stil: Theme übernehmen“ → Klasse am body, damit das Plugin die Felder nicht selbst gestaltet
+add_filter( 'body_class', function( $c ) { if ( class_exists( 'TB_Database' ) && TB_Database::get_setting( 'form_style', 'plugin' ) === 'theme' ) $c[] = 'tb-style-theme'; return $c; } );
+
 // Sprache der öffentlichen Texte erzwingen (Einstellung „Sprache“); Standard: automatisch = WordPress-/Besuchersprache.
 add_filter( 'plugin_locale', function( $locale, $domain ) {
     if ( $domain !== 'club-manager' || ! class_exists( 'TB_Database' ) ) return $locale;

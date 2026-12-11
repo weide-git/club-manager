@@ -1951,3 +1951,9 @@ msgstr "Price"
 msgid "Stornieren"
 msgstr "Cancel"
 
+msgid "Person entfernen"
+msgstr "Remove person"
+
+msgid "Geburtsdatum (TT.MM.JJJJ)"
+msgstr "Date of birth (DD.MM.YYYY)"
+

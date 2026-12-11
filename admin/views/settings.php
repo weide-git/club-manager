@@ -388,6 +388,25 @@
             </select></td></tr>
     </table>
 
+    <h2 data-tbtab="technik">🎨 <?php _e('Erscheinungsbild von Formularen und Kalender', 'club-manager'); ?></h2>
+    <table class="form-table">
+        <tr><th><?php _e('Formular-Stil','club-manager'); ?></th>
+            <td><input type="hidden" name="form_style_present" value="1"><?php $fs = $settings['form_style'] ?? 'plugin'; ?>
+                <label><input type="radio" name="form_style" value="plugin" <?php checked( $fs !== 'theme' ); ?>> <?php _e('Plugin-Stil (eigene Felder, Standard)','club-manager'); ?></label><br>
+                <label><input type="radio" name="form_style" value="theme" <?php checked( $fs, 'theme' ); ?>> <?php _e('Stil des Themes übernehmen','club-manager'); ?></label>
+                <p class="description"><?php _e('„Theme übernehmen“: Eingabefelder, Auswahllisten und Beschriftungen von Beitrittsformular, Buchung, Mängelmeldung usw. sehen aus wie die Formulare deiner Website. Die Buttons und Kalender behalten den Plugin-Stil (Farbe unten einstellbar).','club-manager'); ?></p></td></tr>
+        <tr><th><?php _e('Akzentfarbe','club-manager'); ?></th>
+            <td><?php $ac = preg_match( '/^#[0-9a-f]{6}$/i', (string) ( $settings['form_accent'] ?? '' ) ) ? $settings['form_accent'] : ''; ?>
+                <input type="color" name="form_accent" onchange="this.parentNode.querySelector('[name=form_accent_reset]').checked=false" value="<?php echo esc_attr( $ac ?: '#2d6a3f' ); ?>"> <label><input type="checkbox" name="form_accent_reset" value="1" <?php checked( $ac === '' ); ?>> <?php _e('Standard (Grün) verwenden','club-manager'); ?></label>
+                <p class="description"><?php _e('Farbe der Buttons, Markierungen und Fokus-Rahmen.','club-manager'); ?></p></td></tr>
+        <tr><th><?php _e('Rahmenfarbe','club-manager'); ?></th>
+            <td><?php $bc = preg_match( '/^#[0-9a-f]{6}$/i', (string) ( $settings['form_border'] ?? '' ) ) ? $settings['form_border'] : ''; ?>
+                <input type="color" name="form_border" onchange="this.parentNode.querySelector('[name=form_border_reset]').checked=false" value="<?php echo esc_attr( $bc ?: '#ddd8cf' ); ?>"> <label><input type="checkbox" name="form_border_reset" value="1" <?php checked( $bc === '' ); ?>> <?php _e('Standard verwenden','club-manager'); ?></label></td></tr>
+        <tr><th><?php _e('Rundung der Ecken (px)','club-manager'); ?></th>
+            <td><input type="number" name="form_radius" min="0" max="30" style="width:80px" value="<?php echo esc_attr( $settings['form_radius'] ?? '' ); ?>" placeholder="<?php esc_attr_e('Standard','club-manager'); ?>">
+                <p class="description"><?php _e('Leer = Standard. 0 = eckig, 8 = leicht gerundet, 30 = sehr rund. Gilt für Buttons und Felder.','club-manager'); ?></p></td></tr>
+    </table>
+
     <h2 data-tbtab="technik">🌐 <?php _e('Sprache', 'club-manager'); ?></h2>
     <table class="form-table">
         <tr><th><?php _e('Sprache von Formularen, Kalender und E-Mails','club-manager'); ?></th>

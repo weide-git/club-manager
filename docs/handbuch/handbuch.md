@@ -1629,6 +1629,17 @@ Für den Kassierer gibt es vier KI-Funktionen. Alle sind **standardmäßig aus**
 
 **Datenschutz:** Belege und Kontobewegungen enthalten Namen und manchmal Bankdaten. Bei einem Cloud-Anbieter werden sie dorthin übertragen; das gehört in die Datenschutzerklärung. Der **kostenlose Gemini-Tarif** erlaubt Google, die Daten zur Verbesserung seiner Dienste zu nutzen, auch mit menschlicher Prüfung – dafür keine Belege mit privaten Daten Dritter verwenden. Besser: ein bezahlter Zugang oder ein **eigener Server**. Dafür gibt es unter *Zählerstände → Einstellungen* den Anbieter „Eigener Server (OpenAI-kompatibel, z. B. Ollama)“ mit Adresse und Modell (mit Bilderkennung, z. B. qwen2.5vl); die Auswertung läuft ohne Grafikkarte langsam, nichts verlässt den Verein. Im Kassenbuch kannst du unter *Einstellungen → KI-Hilfen* einen anderen Anbieter wählen als für die Zählerfotos.
 
+# Erscheinungsbild von Formularen und Kalender
+
+Damit Beitrittsformular, Buchung, Mängel- und Stundenmeldung zum Design deiner Website passen, gibt es unter **Club Manager → Einstellungen → Technik → Erscheinungsbild** vier Einstellungen:
+
+- **Formular-Stil:** *Plugin-Stil* (Standard) gestaltet Felder und Auswahllisten selbst. *Stil des Themes übernehmen* lässt Eingabefelder und Beschriftungen so aussehen wie die Formulare deiner Website.
+- **Akzentfarbe:** Farbe der Buttons, Markierungen und Rahmen beim Anklicken. „Standard verwenden“ setzt das Plugin-Grün zurück.
+- **Rahmenfarbe** der Felder und Kästen.
+- **Rundung der Ecken** (0–30 Pixel) für Buttons und Felder; leer = Standard.
+
+Wenn dir etwas weiterhin nicht passt, kannst du im Theme (Customizer → Zusätzliches CSS) eigene Regeln ergänzen.
+
 # Sprache: Formulare, Kalender und E-Mails auf Englisch
 
 Das Plugin wird auf Deutsch ausgeliefert. Für Beitrittsformular, Buchungskalender, öffentlichen Kalender, Mängel- und Stundenmeldung, Mitgliederportal, Veranstaltungs- und Dienstplan-Seiten sowie die E-Mails an Gäste und Mitglieder liegt zusätzlich eine **englische Übersetzung** bei (Ordner `languages`). Die Verwaltungsoberfläche und dieses Handbuch bleiben deutsch.

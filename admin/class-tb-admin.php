@@ -463,7 +463,7 @@ class TB_Admin {
         $keys[] = 'welcome_email_subject';
         $keys[] = 'welcome_email_body';
         $keys[] = 'bulk_email_signature';
-        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang' ] as $k ) $keys[] = $k;
+        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang', 'form_style', 'form_accent', 'form_border', 'form_radius' ] as $k ) $keys[] = $k;
         $settings = [];
         foreach ($keys as $k) $settings[$k] = TB_Database::get_setting($k, '');
         include TB_PLUGIN_DIR . 'admin/views/settings.php';
@@ -647,6 +647,15 @@ class TB_Admin {
         // Sperre für Beiträge/Arbeitsstunden festgeschriebener Jahre (Standard aus)
         if ( isset( $_POST['lock_fees_present'] ) ) TB_Database::update_setting( 'lock_fees_closed_years', ! empty( $_POST['lock_fees_closed_years'] ) ? 1 : 0 );
         // GitHub-Update-Prüfung (Standard aus)
+        if ( isset( $_POST['form_style_present'] ) ) {
+            TB_Database::update_setting( 'form_style', ( $_POST['form_style'] ?? '' ) === 'theme' ? 'theme' : 'plugin' );
+            foreach ( [ 'form_accent', 'form_border' ] as $k ) {
+                $v = (string) wp_unslash( $_POST[ $k ] ?? '' );
+                TB_Database::update_setting( $k, ( empty( $_POST[ $k . '_reset' ] ) && preg_match( '/^#[0-9a-fA-F]{6}$/', $v ) ) ? strtolower( $v ) : '' );
+            }
+            $rv = trim( (string) ( $_POST['form_radius'] ?? '' ) );
+            TB_Database::update_setting( 'form_radius', $rv !== '' && is_numeric( $rv ) ? (string) max( 0, min( 30, (int) $rv ) ) : '' );
+        }
         if ( isset( $_POST['public_lang_present'] ) ) {
             $pl = sanitize_key( wp_unslash( $_POST['public_lang'] ?? 'auto' ) );
             TB_Database::update_setting( 'public_lang', in_array( $pl, [ 'auto', 'de', 'en' ], true ) ? $pl : 'auto' );

@@ -386,7 +386,7 @@
 /* Form */
 .tb-field { margin-bottom: 14px; }
 .tb-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-body:not(.tb-style-theme) .tb-field input,
+body:not(.tb-style-theme) .tb-field input:not([type=checkbox]):not([type=radio]),
 body:not(.tb-style-theme) .tb-field select,
 body:not(.tb-style-theme) .tb-field textarea {
     width: 100%;
@@ -399,7 +399,7 @@ body:not(.tb-style-theme) .tb-field textarea {
     transition: border-color .15s;
     background: #fff;
 }
-body:not(.tb-style-theme) .tb-field input:focus,
+body:not(.tb-style-theme) .tb-field input:not([type=checkbox]):not([type=radio]):focus,
 body:not(.tb-style-theme) .tb-field select:focus,
 body:not(.tb-style-theme) .tb-field textarea:focus {
     border-color: var(--tb-green);
@@ -475,3 +475,15 @@ body:not(.tb-style-theme) .tb-field textarea:focus {
 
 /* Warteliste (nur wenn eingeschaltet) */
 .tb-slot--wait,.tb-mobile-slot--wait{cursor:pointer}.tb-slot--wait:hover,.tb-mobile-slot--wait:hover{outline:2px dashed #2D6A3F;outline-offset:-2px}
+
+/* Häkchen/Auswahlkreise immer in Normalgröße – unabhängig vom Theme (Themes stylen sonst alle <input> als breite Felder) */
+body .tb-field input[type=checkbox],
+body .tb-field input[type=radio],
+body .tb-modal input[type=checkbox],
+body .tb-modal input[type=radio] {
+    -webkit-appearance: auto !important; appearance: auto !important;
+    width: 18px !important; height: 18px !important; min-width: 18px !important; flex: 0 0 18px !important;
+    padding: 0 !important; margin: 2px 0 0 !important; border-radius: 3px !important; box-shadow: none !important;
+    accent-color: var(--tb-green);
+}
+body .tb-field input[type=radio], body .tb-modal input[type=radio] { border-radius: 50% !important; }

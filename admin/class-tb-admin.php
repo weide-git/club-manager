@@ -463,7 +463,7 @@ class TB_Admin {
         $keys[] = 'welcome_email_subject';
         $keys[] = 'welcome_email_body';
         $keys[] = 'bulk_email_signature';
-        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang', 'form_style', 'form_accent', 'form_border', 'form_radius', 'blog_category', 'blog_ai_provider', 'blog_ai_tone' ] as $k ) $keys[] = $k;
+        foreach ( [ 'update_check_enabled', 'update_repo', 'lock_fees_closed_years', 'public_lang', 'form_style', 'form_accent', 'form_border', 'form_radius', 'blog_category', 'blog_ai_provider', 'blog_ai_tone', 'join_work_consent', 'join_work_text' ] as $k ) $keys[] = $k;
         $settings = [];
         foreach ($keys as $k) $settings[$k] = TB_Database::get_setting($k, '');
         include TB_PLUGIN_DIR . 'admin/views/settings.php';
@@ -644,6 +644,8 @@ class TB_Admin {
 
         // Beitritts-/Willkommensmail-Felder: Zeilenumbrüche erhalten
         TB_Database::update_setting('join_approver_email',   sanitize_email($_POST['join_approver_email'] ?? ''));
+        TB_Database::update_setting('join_work_consent', ! empty( $_POST['join_work_consent'] ) ? '1' : '0');
+        TB_Database::update_setting('join_work_text', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['join_work_text'] ?? '' ) ), 0, 500 ));
         // Sperre für Beiträge/Arbeitsstunden festgeschriebener Jahre (Standard aus)
         if ( isset( $_POST['lock_fees_present'] ) ) TB_Database::update_setting( 'lock_fees_closed_years', ! empty( $_POST['lock_fees_closed_years'] ) ? 1 : 0 );
         // GitHub-Update-Prüfung (Standard aus)

@@ -469,6 +469,10 @@
                 <input type="email" name="join_approver_email" value="<?php echo esc_attr($settings['join_approver_email'] ?? ''); ?>" class="regular-text" placeholder="vorstand@verein.de">
                 <p class="description"><?php _e('An diese Adresse geht die Freigabe-Anfrage für jeden neuen Beitrittsantrag.','club-manager'); ?></p>
             </td></tr>
+        <tr><th><?php _e('Zusatz-Haken „Arbeitsstunden“','club-manager'); ?></th>
+            <td><label><input type="checkbox" name="join_work_consent" value="1" <?php checked( ( $settings['join_work_consent'] ?? '0' ) === '1' ); ?>> <?php _e('Im Beitrittsformular einen vierten Haken zu den Arbeitsstunden anzeigen (Pflichtfeld)','club-manager'); ?></label><br>
+                <textarea name="join_work_text" rows="3" class="large-text" placeholder="<?php echo esc_attr( TB_Joinform::default_work_text() ); ?>"><?php echo esc_textarea( $settings['join_work_text'] ?? '' ); ?></textarea>
+                <p class="description"><?php _e('Text leer lassen = Standardtext. Standardmäßig ist der Haken aus.','club-manager'); ?></p></td></tr>
         <?php
         global $wpdb; $jcats = (array) $wpdb->get_results( "SELECT id, name FROM {$wpdb->prefix}tb_member_categories ORDER BY sort_order, name" );
         $jcur = TB_Joinform::custom_types(); $jrows = [];

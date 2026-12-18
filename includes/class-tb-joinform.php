@@ -156,6 +156,11 @@ class TB_JoinForm {
         return $out ?: null;
     }
 
+    /** Zusatz-Haken zu den Arbeitsstunden (Standard: aus). */
+    public static function work_consent_on() { return TB_Database::get_setting( 'join_work_consent', '0' ) === '1'; }
+    public static function default_work_text() { return __( 'Mir ist bekannt, dass die Arbeitsstunden bereits im ersten Mitgliedsjahr abzuleisten sind.', 'club-manager' ); }
+    public static function work_text() { $t = trim( (string) TB_Database::get_setting( 'join_work_text', '' ) ); return $t !== '' ? $t : self::default_work_text(); }
+
     public static function membership_options() {
         $c = self::custom_types();
         return $c ? array_keys( $c ) : array_keys( self::legacy_types() );
@@ -297,6 +302,15 @@ class TB_JoinForm {
                     <span><?php _e('Den laufenden Jahresbeitrag bitte ich mittels Lastschrift von meinem Girokonto bei Fälligkeit einzuziehen.','club-manager'); ?> *</span>
                 </label>
             </div>
+
+            <?php if ( self::work_consent_on() ): ?>
+            <div class="tb-field tb-checkbox-field">
+                <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer">
+                    <input type="checkbox" name="consent_work" required style="margin-top:3px">
+                    <span><?php echo esc_html( self::work_text() ); ?> *</span>
+                </label>
+            </div>
+            <?php endif; ?>
 
             <div class="tb-field tb-checkbox-field">
                 <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer">
@@ -545,7 +559,7 @@ class TB_JoinForm {
 
         if ( ! $first_name || ! $last_name )  wp_send_json_error(['message' => __( 'Bitte Vor- und Nachname angeben.', 'club-manager' )]);
         if ( ! is_email($email) )              wp_send_json_error(['message' => __( 'Bitte eine gültige E-Mail-Adresse angeben.', 'club-manager' )]);
-        if ( empty($_POST['consent_join']) || empty($_POST['consent_sepa']) || empty($_POST['consent_dsgvo']) ) {
+        if ( empty($_POST['consent_join']) || empty($_POST['consent_sepa']) || empty($_POST['consent_dsgvo']) || ( self::work_consent_on() && empty($_POST['consent_work']) ) ) {
             wp_send_json_error(['message' => __( 'Bitte alle Einverständniserklärungen bestätigen.', 'club-manager' )]);
         }
         if ( ! in_array($membership, self::membership_options(), true) ) {

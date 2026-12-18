@@ -1950,6 +1950,9 @@ msgstr ""
 msgid "Stornieren"
 msgstr ""
 
+msgid "Mir ist bekannt, dass die Arbeitsstunden bereits im ersten Mitgliedsjahr abzuleisten sind."
+msgstr ""
+
 msgid "Person entfernen"
 msgstr ""
 
